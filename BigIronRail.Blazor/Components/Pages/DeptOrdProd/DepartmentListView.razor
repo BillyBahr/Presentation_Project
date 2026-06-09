@@ -1,0 +1,205 @@
+﻿@page "/DeptOrdProd/DepartmentListView"
+@rendermode InteractiveServer
+
+@using BigIronRail.Blazor.BusinessObjects
+@using BigIronRail.Blazor.Data.Repository
+@using Blazorise
+@using Blazorise.DataGrid
+@using Blazorise.LoadingIndicator
+
+@inject UserState userState
+@inject IRepository Repository
+@inject NavigationManager Navigation
+@inject ILogger<DepartmentListView> Logger
+
+<h3>Department Management</h3>
+
+<style>
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(255, 255, 255, 0.8);
+        z-index: 2147483647;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+</style>
+
+<Modal @ref="confirmationModal" Visible="@showConfirmationModal" Backdrop="Backdrop.True">
+    <ModalContent>
+        <ModalHeader>
+            @confirmationTitle
+        </ModalHeader>
+        <ModalBody>
+            @confirmationMessage
+        </ModalBody>
+        <ModalFooter>
+            @if (showOkOnly)
+            {
+                <Button Color="Color.Primary" @onclick="CloseModal">OK</Button>
+            }
+            else
+            {
+                <Button Color="Color.Danger" @onclick="ConfirmToggleActive">Yes</Button>
+                <Button Color="Color.Secondary" @onclick="CancelToggleActive">No</Button>
+            }
+        </ModalFooter>
+    </ModalContent>
+</Modal>
+
+@if (Departments == null)
+{
+    <p>Loading departments...</p>
+}
+else if (ErrorMessage != null)
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+else
+{
+
+    <!-- Action Buttons -->
+    <div class="mt-3">
+        @if (Departments.Any(d => d.IsSelected))
+        {
+            <button class="btn btn-danger me-2" @onclick="AskToggleActiveConfirmation">Toggle Active</button>
+        }
+        else
+        {
+            <button class="btn btn-success" @onclick="@AddNewDepartment">Add New Department</button>
+        }
+    </div>
+
+    <!-- Data Grid -->
+    <LoadingIndicator @bind-Visible="@IsLoading" Color="Color.Danger">
+        <DataGrid Data="@Departments" ShowPager="true" PagerLocation="PagerLocation.Bottom" Sortable="true" PageSize="10">
+            <DataGridColumns>
+                <DataGridColumn TItem="Department" Caption="Select" Sortable="false">
+                    <DisplayTemplate Context="dept">
+                        <input type="checkbox" checked="@dept.IsSelected" @onchange="e => ToggleDepartmentSelection(dept, e)" />
+                    </DisplayTemplate>
+                </DataGridColumn>
+                <DataGridColumn TItem="Department" Field="DepartmentName" Caption="Department Name" />
+                <DataGridColumn TItem="Department" Caption="Active">
+                    <DisplayTemplate Context="dept">
+                        <div style="background-color: @(dept.IsActive ? "#d4edda" : "#f8d7da"); padding: 5px; border-radius: 4px;">
+                            @(dept.IsActive ? "Active" : "Inactive")
+                        </div>
+                    </DisplayTemplate>
+                </DataGridColumn>
+                <DataGridColumn TItem="Department" Caption="Actions" Sortable="false">
+                    <DisplayTemplate Context="dept">
+                        <button class="btn btn-slate btn-sm" @onclick="() => EditDepartment(dept.DepartmentId)">Edit</button> 
+                    </DisplayTemplate>
+                </DataGridColumn>
+            </DataGridColumns>
+        </DataGrid>
+    </LoadingIndicator>
+}
+
+@code {
+
+    public int companyId { get; set; }
+    public int departmentId { get; set; }
+    private List<Department> Departments { get; set; } = new();
+    private string? ErrorMessage { get; set; }
+    private string newDepartmentName = string.Empty;
+
+    private Modal? confirmationModal;
+    private string confirmationTitle = "Confirm Action";
+    private string confirmationMessage = "Are you sure?";
+    public bool IsLoading = false;
+    private bool showOkOnly = false;
+    private bool showConfirmationModal = false;
+    private List<Department> selectedDepartments = new();
+
+    protected override async Task OnInitializedAsync()
+    {
+       
+        await LoadDepartments();
+    }
+
+    private async Task LoadDepartments()
+    {
+        try
+        {
+            IsLoading = true;
+            companyId = userState.CompanyMasterId;
+            // Replace with your repository call
+            Departments = await Repository.GetDepartmentsByCompanyIdAsync(companyId);
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error loading departments: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private void ToggleDepartmentSelection(Department dept, ChangeEventArgs e)
+    {
+        dept.IsSelected = (bool)(e.Value ?? false);
+    }
+
+
+    private void AddNewDepartment()
+    {
+        Navigation.NavigateTo($"/Departments/AddDepartment");
+    }
+
+    private void EditDepartment(int departmentId)
+    {
+        userState.SelectedDepartmentId = departmentId;
+
+        Navigation.NavigateTo($"/Departments/EditDepartment", forceLoad: true);
+    }
+
+    private void AskToggleActiveConfirmation()
+    {
+        selectedDepartments = Departments.Where(d => d.IsSelected).ToList();
+        if (!selectedDepartments.Any())
+        {
+            confirmationTitle = "Alert";
+            confirmationMessage = "Please select at least one department to change status.";
+            showOkOnly = true;
+            showConfirmationModal = true;
+            return;
+        }
+
+        showOkOnly = false;
+        confirmationTitle = "Confirm Active Status Change";
+        confirmationMessage = "Are you sure you want to toggle active status for the selected departments?";
+        showConfirmationModal = true;
+    }
+
+    private async Task ConfirmToggleActive()
+    {
+        try
+        {
+            foreach (var dept in selectedDepartments)
+            {
+                await Repository.ToggleActiveDepartmentAsync(dept.DepartmentId);
+            }
+
+            await LoadDepartments();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error toggling active status: {ex.Message}";
+        }
+        finally
+        {
+            showConfirmationModal = false;
+        }
+    }
+
+    private void CancelToggleActive() => showConfirmationModal = false;
+
+    private void CloseModal() => showConfirmationModal = false;
+}

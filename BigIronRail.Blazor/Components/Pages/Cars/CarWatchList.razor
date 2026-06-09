@@ -1,0 +1,240 @@
+﻿@page "/Cars/CarWatchList"
+@rendermode InteractiveServer
+
+@using BigIronRail.Blazor.BusinessObjects
+@using BigIronRail.Blazor.Components.Account
+@using BigIronRail.Blazor.Data
+@using BigIronRail.Blazor.Data.Repository
+@using Blazorise
+@using Blazorise.DataGrid
+@using Blazorise.LoadingIndicator
+@using Microsoft.AspNetCore.Identity
+
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+@inject IdentityUserAccessor UserAccessor
+@inject UserState userState
+@inject IRepository repository
+@inject NavigationManager Navigation
+@inject IUserProvisioningService ProvisioningService
+
+<style>
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(255, 255, 255, 0.8);
+        z-index: 2147483647;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+</style>
+
+
+ <h1>Car Watch List</h1>
+
+<Modal @ref="confirmationModal" Visible="@showConfirmationModal" Backdrop="Backdrop.True">
+    <ModalContent>
+        <ModalHeader>
+            @confirmationTitle
+        </ModalHeader>
+        <ModalBody>
+            @confirmationMessage
+        </ModalBody>
+        <ModalFooter>
+
+            @if (showOkOnly)
+            {
+                <Button Color="Color.Primary" @onclick="OKClicked">>OK</Button>
+            }
+            else
+            {
+                @* <Button Color="Color.Danger" @onclick="ConfirmToggleActive">Yes</Button> *@
+               @*  <Button Color="Color.Secondary" @onclick="CancelToggleActive">No</Button> *@
+            }
+
+        </ModalFooter>
+    </ModalContent>
+</Modal>
+
+@if (Cars == null)
+{
+    <p>Loading...</p>
+}
+else if (ErrorMessage != null)
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+else
+{
+   @*  <div class="mt-3">
+        @if (Cars.Any(u => u.IsSelected))
+        {
+            <button class="btn btn-danger me-2" @onclick="AskToggleActiveConfirmation">Toggle Active</button>
+        }
+        else
+        {
+            <button class="btn btn-success" @onclick="AddNewCar">Add New Car</button>
+        }
+    </div> *@
+    <LoadingIndicator @bind-Visible="@IsLoading" Color="Color.Danger">
+            <DataGrid Data="@Cars" ShowPager="true" PagerLocation="PagerLocation.Bottom" Sortable="true" Filterable="true" PageSize="10">
+                <DataGridColumns>
+                    <DataGridColumn TItem="CarMaster" Caption="Select" Sortable="false" Filterable="false">
+                        <DisplayTemplate Context="car">
+                            <input type="checkbox" checked="@car.IsSelected" @onchange="e => ToggleCarSelection(car, e)" />
+                        </DisplayTemplate>
+                    </DataGridColumn>
+
+                    <DataGridColumn TItem="CarMaster" Field="CompanyName" Caption="Company Name" />
+                    <DataGridColumn TItem="CarMaster" Field="CarName" Caption="Car Name" />
+           
+                    <DataGridColumn TItem="CarMaster" Field="IsActive" Caption="Active" Sortable="true" Filterable="false">
+                        <DisplayTemplate Context="car">
+                            <div style="background-color: @(car.IsActive ? "#d4edda" : "#f8d7da"); padding: 5px; border-radius: 4px;">
+                                @(car.IsActive ? "Active" : "Inactive")
+                            </div>  
+                        </DisplayTemplate>
+                    </DataGridColumn>
+
+
+                    <DataGridColumn TItem="CarMaster" Field="IsAddNew" Caption="Status" Sortable="true" Filterable="true">
+                        <DisplayTemplate Context="car">
+                            <div style="background-color: @(car.IsAddNew ? "#d4edda" : "#f8d7da"); padding: 5px; border-radius: 4px;">
+                            @(car.IsAddNew ? "New Car" : "Existing Car")
+                            </div>
+                        </DisplayTemplate>
+                    </DataGridColumn>
+
+                <DataGridColumn TItem="CarMaster" Field="IsWatchList" Caption="Status" Sortable="true" Filterable="true">
+                    <DisplayTemplate Context="car">
+                        <div style="background-color: @(car.IsWatchList ? "#d4edda" : "#f8d7da"); padding: 5px; border-radius: 4px;">
+                            @(car.IsWatchList ? "Monitored" : "Not Monitored")
+                        </div>
+                    </DisplayTemplate>
+                </DataGridColumn>
+
+
+                    <DataGridColumn TItem="CarMaster" Field="DateEndRecording" Caption="End Sighting" Sortable="true" Filterable="true">
+                        <DisplayTemplate Context="car">
+                            @car.DateEndRecording.ToString("MM/dd/yyyy")
+                        </DisplayTemplate>
+                    </DataGridColumn>
+                    <DataGridColumn TItem="CarMaster" Caption="Actions" Sortable="false" Filterable="false">
+                        <DisplayTemplate Context="car">
+                            <button class="btn btn-slate btn-sm" @onclick="() => EditCar(car.CarMasterId)">Remove</button>
+                        </DisplayTemplate>
+                    </DataGridColumn>
+                </DataGridColumns>
+            </DataGrid>
+    </LoadingIndicator>
+}
+
+@code {
+    private List<CarMaster> Cars { get; set; } = new();
+    private CompanyMaster Company { get; set; } = new();
+    private bool SelectAll { get; set; } = false;
+    private string? ErrorMessage { get; set; }
+
+    private Modal? confirmationModal;
+
+    private string confirmationTitle = "Confirm Action";
+    private string confirmationMessage = "Are you sure?";
+
+    private bool showOkOnly = false;
+    private bool showConfirmationModal = false;
+    private List<CarMaster> selectedCars = new();
+
+    public bool IsLoading = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        if (userState.UserMasterId == 0)
+        {
+            Navigation.NavigateTo($"Account/Login", forceLoad: true);
+            return;
+
+        }
+
+        IsLoading = true;
+
+        await LoadCarsAsync();
+
+    }
+
+    private async Task LoadCarsAsync()
+    {
+        try
+        {
+            if (userState.AccountType == AccountTypes.ME)
+            {
+                Cars = await repository.GetAllCarsOnWatchList();
+                foreach (var car in Cars)
+                {
+                    Company = await repository.GetCompanyByIdAsync(car.CompanyMasterId);
+                    car.CompanyName = Company.CompanyName;
+                    car.IsSelected = false;
+                }
+            }
+            else if (userState.AccountType == AccountTypes.CompanyMaster)
+            {
+                // Company = await repository.GetAllCarsOnWatchListByCompany(userState.CompanyMasterId);
+                Cars = await repository.GetAllCarsOnWatchListByCompany(userState.CompanyMasterId);
+                foreach (var car in Cars)
+                {
+                    car.CompanyName = Company.CompanyName;
+                    car.IsSelected = false;
+                }
+            }
+
+
+            if (Cars.Count() == 0)
+            {
+                confirmationTitle = "Alert";
+                confirmationMessage = "There are no cars currently in your watch list ?";
+                showOkOnly = true;
+                showConfirmationModal = true;
+                return;
+            }
+
+
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error loading Cars Masters: {ex.Message}";
+        }
+
+        finally
+        {  
+            IsLoading = false;
+        }
+    }
+    private async Task EditCar(int CarMasterId )
+    { 
+        if (CarMasterId == 0)
+        {
+            ErrorMessage = "Car not found.";
+            return;
+        }
+
+        int results = await repository.RemoveFromWatchList(CarMasterId);
+
+        Navigation.NavigateTo($"/Cars/CarWatchList", forceLoad: true);
+
+    }
+
+    private void ToggleCarSelection(CarMaster car, ChangeEventArgs e)
+    {
+        car.IsSelected = (bool)(e.Value ?? false);
+    }
+
+    private void OKClicked()
+    {
+        Navigation.NavigateTo($"/MainMenu", forceLoad: true);
+    }
+
+}

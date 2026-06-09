@@ -1,0 +1,270 @@
+﻿@page "/Cars/CarMasterListView"
+@rendermode InteractiveServer
+
+@using BigIronRail.Blazor.BusinessObjects
+@using BigIronRail.Blazor.Components.Account
+@using BigIronRail.Blazor.Data
+@using BigIronRail.Blazor.Data.Repository
+@using Blazorise
+@using Blazorise.LoadingIndicator
+@using Blazorise.DataGrid
+@using Microsoft.AspNetCore.Identity
+
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+@inject IdentityUserAccessor UserAccessor
+@inject UserState userState
+@inject IRepository Repository
+@inject NavigationManager Navigation
+@inject IUserProvisioningService ProvisioningService
+
+<h1>Car Master View</h1>
+
+<style>
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(255, 255, 255, 0.8);
+        z-index: 2147483647;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+</style>
+
+<Modal @ref="confirmationModal" Visible="@showConfirmationModal" Backdrop="Backdrop.True">
+    <ModalContent>
+        <ModalHeader>
+            @confirmationTitle
+        </ModalHeader>
+        <ModalBody>
+            @confirmationMessage
+        </ModalBody>
+        <ModalFooter>
+
+            @if (showOkOnly)
+            {
+                <Button Color="Color.Primary">OK</Button>
+            }
+            else
+            {
+                <Button Color="Color.Danger" @onclick="ConfirmToggleActive">Yes</Button>
+                <Button Color="Color.Secondary" @onclick="CancelToggleActive">No</Button>
+            }
+
+        </ModalFooter>
+    </ModalContent>
+</Modal>
+
+
+@if (Cars == null)
+{
+    <p>Loading...</p>
+}
+else if (ErrorMessage != null)
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+else
+{
+    <div class="mt-3">
+        @if (Cars.Any(u => u.IsSelected))
+        {
+            <button class="btn btn-danger me-2" @onclick="AskToggleActiveConfirmation">Toggle Active</button>
+        }
+        else
+        {
+            <button class="btn btn-success" @onclick="AddNewCar">Add New Car</button>
+        }
+    </div>
+    @* # a8e3fa *@
+    <LoadingIndicator @bind-Visible="@IsLoading" Color="Color.Danger">
+        <DataGrid Data="@Cars" ShowPager="true" PagerLocation="PagerLocation.Bottom" Sortable="true" Filterable="true" PageSize="10">
+            <DataGridColumns>
+                <DataGridColumn TItem="CarMaster" Caption="Select" Sortable="false" Filterable="false">
+                    <DisplayTemplate Context="car">
+                        <input type="checkbox" checked="@car.IsSelected" @onchange="e => ToggleCarSelection(car, e)" />
+                    </DisplayTemplate>
+                </DataGridColumn>
+
+                <DataGridColumn TItem="CarMaster" Field="CompanyName" Caption="Company Name" />
+                <DataGridColumn TItem="CarMaster" Field="CarName" Caption="Car Name" />
+
+                <DataGridColumn TItem="CarMaster" Field="IsActive" Caption="Active" Sortable="true" Filterable="false">
+                    <DisplayTemplate Context="car">
+                        <div style="background-color: @(car.IsActive ? "#d4edda" : "#f8d7da"); padding: 5px; border-radius: 4px;">
+                            @(car.IsActive ? "Active" : "Inactive")
+                        </div>
+                    </DisplayTemplate>
+                </DataGridColumn>
+
+                <DataGridColumn TItem="CarMaster" Field="DateBeginRecording" Caption="Begin Sighting" Sortable="true" Filterable="true">
+                    <DisplayTemplate Context="car">
+                        @car.DateBeginRecording.ToString("MM/dd/yyyy")
+                    </DisplayTemplate>
+                </DataGridColumn>
+                <DataGridColumn TItem="CarMaster" Field="DateEndRecording" Caption="End Sighting" Sortable="true" Filterable="true">
+                    <DisplayTemplate Context="car">
+                        @car.DateEndRecording.ToString("MM/dd/yyyy")
+                    </DisplayTemplate>
+                </DataGridColumn>
+                <DataGridColumn TItem="CarMaster" Caption="Actions" Sortable="false" Filterable="false">
+                    <DisplayTemplate Context="car">
+                        <button class="btn btn-slate btn-sm" @onclick="() => EditCar(car.CarMasterId)">Edit</button>
+                    </DisplayTemplate>
+                </DataGridColumn>
+            </DataGridColumns>
+        </DataGrid>
+    </LoadingIndicator>
+}
+
+@code {
+    private List<CarMaster> Cars { get; set; } = new();
+    private CompanyMaster Company { get; set; } = new();
+    private bool SelectAll { get; set; } = false;
+    private string? ErrorMessage { get; set; }
+
+    private Modal? confirmationModal;
+
+    private string confirmationTitle = "Confirm Action";
+    private string confirmationMessage = "Are you sure?";
+
+    public bool IsLoading = false;
+
+    private bool showOkOnly = false;
+    private bool showConfirmationModal = false;
+    private List<CarMaster> selectedCars = new();
+
+    protected override async Task OnInitializedAsync()
+    { 
+        if (userState.UserMasterId == 0)
+        {
+            Navigation.NavigateTo($"Account/Login", forceLoad: true);
+            return;
+        }
+
+        IsLoading = true;
+        StateHasChanged();
+
+        await LoadCarsAsync();
+    }
+
+    private async Task LoadCarsAsync()
+    {
+        try
+        {
+            IsLoading = true;
+            StateHasChanged();
+
+            if (userState.AccountType == AccountTypes.ME)
+            {
+                Cars = await Repository.GetAllCarMastersAsync();
+                foreach (var car in Cars)
+                { 
+                    Company = await Repository.GetCompanyByIdAsync(car.CompanyMasterId);
+                    car.CompanyName = Company.CompanyName;
+                    car.IsSelected = false;
+                }
+            }
+            else if (userState.AccountType == AccountTypes.CompanyMaster)
+            {
+                Company = await Repository.GetCompanyByIdAsync(userState.CompanyMasterId);
+                Cars = await Repository.GetAllCarMastersByCompanyIdAsync(userState.CompanyMasterId);
+                foreach (var car in Cars)
+                {
+                    car.CompanyName = Company.CompanyName;
+                    car.IsSelected = false;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error loading Cars Masters: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+            StateHasChanged();
+        }
+    }
+    private void EditCar(int CarMasterId)
+    {
+        if (CarMasterId == 0)
+        {
+            ErrorMessage = "Car not found.";
+            return;
+        }
+
+        userState.SelectedCarMasterId = CarMasterId;
+
+        Navigation.NavigateTo($"/Cars/EditCarMaster", forceLoad: true);
+    }
+
+    private void ToggleCarSelection(CarMaster car, ChangeEventArgs e)
+    {
+        car.IsSelected = (bool)(e.Value ?? false);
+    }
+
+    private void AskToggleActiveConfirmation()
+    {
+        selectedCars = Cars.Where(u => u.IsSelected).ToList();
+        if (!selectedCars.Any())
+        {
+            confirmationTitle = "Alert";
+            confirmationMessage = "Please select at least one car to change status?";
+            showOkOnly = true;
+            showConfirmationModal = true;
+            return;
+        }
+
+
+        showOkOnly = false;
+        confirmationTitle = "Confirm Active Status Change";
+        confirmationMessage = "Are you sure you want to toggle active status for the selected car?";
+        showConfirmationModal = true;
+    }
+
+    private async Task ConfirmToggleActive()
+    {
+        try
+        {
+            foreach (var car in selectedCars)
+            {
+                await Repository.ToggleActiveCarMaster(car.CarMasterId);
+            }
+
+            await LoadCarsAsync();
+            SelectAll = false;
+            ErrorMessage = null;
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error toggling active status: {ex.Message}";
+        }
+        finally
+        {
+            showConfirmationModal = false;
+        }
+    }
+
+    private void CancelToggleActive()
+    {
+        showConfirmationModal = false;
+    }
+
+    private void AddNewCar()
+    {
+
+        userState.SelectedCompanyId = userState.CompanyMasterId;
+
+        Navigation.NavigateTo($"/Cars/AddCarMaster");
+    }
+
+
+
+}
+
+

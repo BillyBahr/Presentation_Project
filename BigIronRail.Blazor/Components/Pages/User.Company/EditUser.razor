@@ -1,0 +1,128 @@
+﻿@page "/User.Company/EditUser"
+
+@rendermode InteractiveServer
+
+@using BigIronRail.Blazor.BusinessObjects
+@using BigIronRail.Blazor.Data.Repository
+
+@inject IRepository Repository
+@inject NavigationManager Navigation
+@inject UserState userState
+
+<h1>Edit User</h1>
+
+@if (ErrorMessage != null)
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+else if (User == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+
+    <div class="row">
+        <div class="col-md-4">
+            <EditForm Model="User" OnValidSubmit="SaveUser">
+                <DataAnnotationsValidator />
+
+                <!-- Top right Save/Cancel buttons -->
+                <div class="d-flex justify-content-end pe-3 mb-4">
+                    <button type="submit" class="btn btn-sm btn-slate me-2">Save</button>
+                    <button type="button" class="btn btn-sm btn-slate" @onclick="Cancel">Cancel</button>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" readonly />
+                    <label for="email">Email</label>
+                    <ValidationMessage For="() => Email" class="text-danger" />
+                </div>
+
+                <div class="form-floating mb-3">
+                    <InputSelect id="accountType" class="form-control" @bind-Value="User.AccountType" aria-required="true">
+                        @foreach (var acctype in Enum.GetValues(typeof(AccountTypes)))
+                        {
+                            <option value="@acctype">@acctype</option>
+                        }
+                    </InputSelect>
+                    <label for="accountType">Account Type</label>
+                    <ValidationMessage For="() => User.AccountType" class="text-danger" />
+                </div>
+                <div class="mb-3">
+                    <label for="isActive" class="form-label">Active</label>
+                    <InputCheckbox id="isActive" class="chkb-form-check-input" @bind-Value="User.IsActive" />
+                    <ValidationMessage For="() => User.IsActive" />
+                </div>
+                <div>
+                    
+                    
+                </div>
+            </EditForm>
+
+        </div>
+    </div>
+}
+
+@code {
+
+
+    public string? Email { get; set; }
+
+    private UserMaster User { get; set; }
+    private string? ErrorMessage { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+
+            Email = userState.SelectedUserName;
+
+            if (string.IsNullOrWhiteSpace(Email))
+            {
+                ErrorMessage = "Email parameter is missing.";
+                return;
+            }
+
+            User = await Repository.GetUserByUserNameAsync(Email);
+            if (User == null)
+            {
+                ErrorMessage = "User not found.";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error loading user: {ex.Message}";
+        }
+    }
+
+    private async Task SaveUser()
+    {
+        try
+        {
+            if (User != null)
+            {
+                await Repository.UpdateUserAsync(User);
+                Navigation.NavigateTo("/User.Company/UserListView", forceLoad: false);
+            }
+            else
+            {
+                ErrorMessage = "No user data to save.";
+            }
+        }
+        catch (KeyNotFoundException ex)
+        {
+            ErrorMessage = $"Save failed: {ex.Message}";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error saving user: {ex.Message}";
+        }
+    }
+
+    private void Cancel()
+    {
+        Navigation.NavigateTo("/User.Company/UserListView", forceLoad: false);
+    }
+}

@@ -1,0 +1,200 @@
+﻿@page "/User.Company/AddUser"
+
+@rendermode InteractiveServer
+
+@using System.ComponentModel.DataAnnotations
+@using System.Text
+@using System.Text.Encodings.Web
+@using BigIronRail.Blazor.Components.Account
+@using BigIronRail.Blazor.Components.Account.Shared
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.WebUtilities
+@using BigIronRail.Blazor.Data
+@using BigIronRail.Blazor.Data.Repository
+@using BigIronRail.Blazor.BusinessObjects
+
+@inject UserManager<ApplicationUser> UserManager
+@inject IUserStore<ApplicationUser> UserStore
+@inject SignInManager<ApplicationUser> SignInManager
+@inject IEmailSender<ApplicationUser> EmailSender
+@inject ILogger<AddUser> Logger
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+@inject IRepository repository
+@inject UserState userState
+@inject IUserProvisioningService ProvisioningService
+
+<PageTitle>Add User</PageTitle>
+
+<h1>Add User</h1>
+
+<div class="row">
+    <div class="col-md-4">
+        <StatusMessage Message="@Message" />
+        <EditForm Model="Input" OnValidSubmit="AddTheUser" FormName="adduser">
+            <DataAnnotationsValidator />
+
+            <!-- Top right Save/Cancel buttons -->
+            <div class="d-flex justify-content-end pe-3 mb-4">
+                <button type="submit" class="btn btn-sm btn-slate me-2">Save</button>
+                <button type="button" class="btn btn-sm btn-slate" @onclick="Cancel">Cancel</button>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <h4>Create a new user account</h4>
+                    <hr />
+
+                    <div class="form-floating mb-3">
+                        <InputText @bind-Value="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                        <label for="email">Email</label>
+                        <ValidationMessage For="() => Input.Email" class="text-danger" />
+                    </div>
+                    <div class="form-floating mb-3">
+                        <InputText type="password" @bind-Value="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                        <label for="password">Password</label>
+                        <ValidationMessage For="() => Input.Password" class="text-danger" />
+                    </div>
+                    <div class="form-floating mb-3">
+                        <InputText type="password" @bind-Value="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                        <label for="confirm-password">Confirm Password</label>
+                        <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger" />
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Save/Cancel buttons (optional) -->
+            <div class="d-flex justify-content-end pe-3 mt-4">
+                <button type="submit" class="btn btn-sm btn-slate me-2">Save</button>
+                <button type="button" class="btn btn-sm btn-secondary" @onclick="Cancel">Cancel</button>
+            </div>  
+            <br />
+        </EditForm>
+
+    </div>
+   @*  <div class="col-md-6 col-md-offset-2">
+        <section>
+            <h3>Use another service to register.</h3>
+            <hr />
+            <ExternalLoginPicker />
+        </section>
+    </div> *@
+</div>
+
+@code {
+    private IEnumerable<IdentityError>? identityErrors;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = new();
+
+    // [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+     
+    public int CompanyMasterId { get; set; }
+
+    private string? Message => identityErrors is null ? null : $"Error: {string.Join(", ", identityErrors.Select(error => error.Description))}";
+
+    protected override void OnInitialized()
+    {
+        Input.TheCompanyMasterId = CompanyMasterId = userState.SelectedCompanyId;
+    }
+    public async Task AddTheUser(EditContext editContext)
+    {
+        var user = CreateUser();
+
+        // Set up user properties like Email
+        await UserStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
+        var emailStore = GetEmailStore();
+        await emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
+
+        var result = await UserManager.CreateAsync(user, Input.Password);
+
+        if (!result.Succeeded)
+        {
+            identityErrors = result.Errors;
+            return;
+        }
+
+        Logger.LogInformation("User created a new account with password.");
+
+
+        var r = await repository.UpdateEmailConfirmedAsync(Input.Email, true);
+         
+        if (UserManager.Options.SignIn.RequireConfirmedAccount)
+        {
+            var companyMasterId = await ProvisioningService.AddUserAndLinkUserAsync(
+                        user.Id,
+                        Input.Email,
+                        Input.TheCompanyMasterId
+             );
+
+            if (companyMasterId is not null && companyMasterId == 0)
+            {
+                identityErrors = new List<IdentityError>
+                    {
+                        new IdentityError { Description = "An error occurred while registering the company. Please try again or contact support." }
+                    };
+                return;
+            }
+
+            if (companyMasterId is not null && companyMasterId.HasValue)
+            {
+                NavigationManager.NavigateTo($"/User.Company/UserListView");
+                return;
+            }
+             
+        }
+    }
+
+
+    private ApplicationUser CreateUser()
+    {
+        try
+        {
+            return Activator.CreateInstance<ApplicationUser>();
+            //  await repository.AddUserAsync(userMaster);
+        }
+        catch
+        {
+            throw new InvalidOperationException($"Can't create an instance of '{nameof(ApplicationUser)}'. " +
+                $"Ensure that '{nameof(ApplicationUser)}' is not an abstract class and has a parameterless constructor.");
+        }
+    }
+
+
+    private IUserEmailStore<ApplicationUser> GetEmailStore()
+    {
+        if (!UserManager.SupportsUserEmail)
+        {
+            throw new NotSupportedException("The default UI requires a user store with email support.");
+        }
+        return (IUserEmailStore<ApplicationUser>)UserStore;
+    }
+
+    private void Cancel()
+    {
+        NavigationManager.NavigateTo("/User.Company/UserListView");
+    }
+
+
+    private sealed class InputModel
+    {
+        [Required]
+        [EmailAddress]
+        [Display(Name = "Email")]
+        public string Email { get; set; } = "";
+
+        [Required]
+        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+        [DataType(DataType.Password)]
+        [Display(Name = "Password")]
+        public string Password { get; set; } = "";
+
+        [DataType(DataType.Password)]
+        [Display(Name = "Confirm password")]
+        [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+        public string ConfirmPassword { get; set; } = "";
+
+        public int TheCompanyMasterId { get; set; } 
+    }
+}

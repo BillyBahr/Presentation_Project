@@ -1,0 +1,46 @@
+﻿CREATE SCHEMA mst;
+GO 
+
+CREATE TABLE [mst].[CarType] (
+    [CarTypeId] INT IDENTITY(1,1) PRIMARY KEY,
+    [CarTypeDescription] NVARCHAR(100) NOT NULL
+);
+
+
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Boxcar');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Flatcar');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Gondola');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Covered Hopper');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Open Hopper');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Tank Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Centerbeam Flatcar');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Auto Rack');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Well Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Refrigerated Boxcar (Reefer)');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Double-stack Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Spine Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Coil Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Bulkhead Flatcar');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Caboose');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Slab Steel Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Heavy Duty Flatcar');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Log Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Schnabel Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Potash Hopper');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Grain Hopper');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Ethanol Tank Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Molten Sulfur Tank Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Cryogenic Tank Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Acid Tank Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Caustic Soda Tank Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Pressure Differential Hopper');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Ballast Hopper');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Maintenance of Way Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Dump Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('MOW Crane Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Railcar Mover');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Articulated Auto Carrier');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Center Sill Tank Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Specialty Chemical Tank Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Container Flat Car');
+INSERT INTO [mst].[CarType] ([CarTypeDescription]) VALUES ('Piggyback Car (TOFC)');

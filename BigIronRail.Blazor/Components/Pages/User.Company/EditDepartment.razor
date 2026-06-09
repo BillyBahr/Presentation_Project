@@ -1,0 +1,96 @@
+﻿@page "/Departments/EditDepartment"
+
+@rendermode InteractiveServer
+
+@using BigIronRail.Blazor.BusinessObjects
+@using BigIronRail.Blazor.Data.Repository
+
+@inject UserState UserState
+@inject IRepository Repository
+@inject NavigationManager Navigation
+
+<h3>Edit Department</h3>
+
+@if (ErrorMessage != null)
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+ 
+ 
+    <EditForm Model="Department" OnSubmit="SaveDepartment">
+@*         <DataAnnotationsValidator /> *@
+
+
+        <!-- Top right Save/Cancel buttons -->
+        <div class="d-flex justify-content-end pe-3 mb-4">
+            <button type="submit" class="btn btn-sm btn-slate me-2">Save</button>
+            <button type="button" class="btn btn-sm btn-slate" @onclick="Cancel">Cancel</button>
+        </div>
+
+
+        <div class="mb-3">
+            <label for="departmentName" class="form-label">Department Name</label>
+            <InputText id="departmentName" class="form-control" @bind-Value="Department.DepartmentName" />
+        </div>
+        <div class="mb-3">
+        <InputCheckbox id="isActive" class="chkb-form-check-input" @bind-Value="Department.IsActive" />
+            <label for="isActive" class="form-check-label">Active</label>
+        </div>
+ 
+    </EditForm>
+ 
+
+@code {
+
+    public int departmentId { get; set; }
+    public int companyId { get; set; }
+
+    private Department Department { get; set; } = new Department();
+    private string? ErrorMessage { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            departmentId = UserState.DepartmentId;
+            companyId = UserState.CompanyMasterId;
+
+            if (departmentId > 0)
+            {
+                Department = await Repository.GetDepartmentByIdAsync(departmentId);
+            }
+            else
+            {
+                ErrorMessage = $"Error calling department";
+                return;
+            }
+
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error loading department: {ex.Message}";
+        }
+    }
+
+    private async Task SaveDepartment()
+    {
+        try
+        {
+            if (Department.DepartmentId > 0)
+                await Repository.UpdateDepartmentAsync(Department);
+            else
+                await Repository.AddDepartmentAsync(Department);
+
+            Navigation.NavigateTo($"/DeptOrdProd/DepartmentListView?companyId={Department.CompanyMasterId}");
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error saving department: {ex.Message}";
+        }
+    }
+
+    private void Cancel()
+    {
+        Navigation.NavigateTo($"/DeptOrdProd/DepartmentListView?companyId={Department.CompanyMasterId}");
+    }
+}

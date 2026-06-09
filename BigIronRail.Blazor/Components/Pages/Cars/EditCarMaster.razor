@@ -1,0 +1,177 @@
+﻿@page "/Cars/EditCarMaster"
+
+@rendermode InteractiveServer
+
+@using System.ComponentModel.DataAnnotations
+@using BigIronRail.Blazor.Data
+@using BigIronRail.Blazor.Data.Repository
+@using BigIronRail.Blazor.BusinessObjects
+
+@inject IRepository repository
+@inject NavigationManager NavigationManager
+@inject ILogger<EditCarMaster> Logger
+@inject UserState userState
+
+<PageTitle>Edit Car</PageTitle>
+<style>
+  
+
+</style>
+<h1>Edit Car</h1>
+
+@if (ErrorMessage != null)
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+else if (Car == null)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <div class="row">
+        <div class="col-md-4">
+
+            <EditForm Model="Car" OnValidSubmit="SaveCar">
+                <DataAnnotationsValidator />
+
+                <div class="d-flex justify-content-end pe-3 mb-4">
+                    <button type="submit" class="btn btn-sm btn-slate me-2">Save</button>
+                    <button type="button" class="btn btn-sm btn-slate" @onclick="Cancel">Cancel</button>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="Car.CarName" class="form-control" placeholder="Car Name" />
+                    <label for="carname">Car Name</label>
+                    <ValidationMessage For="() => Car.CarName" class="text-danger" />
+                </div>
+
+                <div class="form-check mb-3">
+                    <InputCheckbox @bind-Value="Car.IsActive" class="chkb-form-check-input" />
+                    <label class="form-check-label">Active</label>
+                </div>
+
+                <!-- CarType Dropdown -->
+                <div class="form-floating mb-3">
+                    @if (CarTypes != null && CarTypes.Any())
+                    {
+                        <InputSelect @bind-Value="Car.CarTypeId" class="form-select">
+                            <option value="">Select Car Type</option>
+                            @foreach (var type in CarTypes)
+                            {
+                                <option value="@type.CarTypeId">@type.CarTypeDescription</option>
+                            }
+                        </InputSelect>
+                        }
+                    else
+                    {
+                        <p>Loading car types...</p>
+                    }
+                    <label for="carType">Car Type</label>
+                </div>
+
+                <!-- OwnershipType Dropdown -->
+                <div class="form-floating mb-3">
+                    <InputSelect @bind-Value="Car.OwnershipType" class="form-select">
+                        @foreach (var ownership in Enum.GetValues(typeof(OwnershipType)))
+                        {
+                            <option value="@ownership">@ownership</option>
+                        }
+                    </InputSelect>
+                    <label for="ownershipType">Ownership Type</label>
+                </div>
+
+                <!-- IsWatchList Checkbox -->
+                <div class="form-check mb-3">
+                    <InputCheckbox @bind-Value="Car.IsWatchList" class="chkb-form-check-input" />
+                    <label class="form-check-label">Watch List</label>
+                </div>
+
+                <!-- IsAddNew Checkbox -->
+                <div class="form-check mb-3">
+                    <InputCheckbox @bind-Value="Car.IsAddNew" class="chkb-form-check-input" />
+                    <label class="form-check-label">Add New</label>
+                </div>
+
+                <div class="form-check mb-3">
+                    <InputText id="lastproduct" @bind-Value="Car.LastProduct" class="form-control" />
+                    <label for="lastproduct">Last Product</label>
+                   @*  <label class="form-check-label">Last Product Assigned</label> *@
+                </div>
+
+                <div class="form-check mb-3">
+                    <InputText id="status" @bind-Value="Car.CarStatus"  class=" form-control"/>
+                    <label for="status">Current Status</label>
+                  @*   <label class="form-check-label">Last Sighting Status</label> *@
+                </div>
+
+                <div class="form-floating mb-3">
+                    <InputDate @bind-Value="Car.DateBeginRecording" class="form-control" />
+                    <label for="dateBegin">Date Begin Recording</label>
+                    <ValidationMessage For="() => Car.DateBeginRecording" class="text-danger" />
+                </div>
+
+                <div class="form-floating mb-3">
+                    <InputDate @bind-Value="Car.DateEndRecording" class="form-control" />
+                    <label for="dateEnd">Date End Recording</label>
+                    <ValidationMessage For="() => Car.DateEndRecording" class="text-danger" />
+                </div>
+
+                <div class="d-flex justify-content-end pe-3 mb-4">
+                    <button type="submit" class="btn btn-sm btn-slate me-2">Save</button>
+                    <button type="button" class="btn btn-sm btn-slate" @onclick="Cancel">Cancel</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
+
+@code {
+
+    public int CarMasterId { get; set; }
+
+    private List<CarType> CarTypes { get; set; } = new List<CarType>();
+    private CarMaster? Car { get; set; }
+    private string? ErrorMessage { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            CarMasterId = userState.SelectedCarMasterId;
+
+            CarTypes = await repository.GetCarTypesAsync();
+            Car = await repository.GetCarMasterByIdAsync(CarMasterId);
+            if (Car == null)
+            {
+                ErrorMessage = "Car not found.";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error loading car: {ex.Message}";
+        }
+    }
+
+    private async Task SaveCar()
+    {
+        try
+        {
+            if (Car != null)
+            {
+                await repository.UpdateCarMasterAsync(Car);
+                Logger.LogInformation("Car updated: {CarMasterId}", CarMasterId);
+                NavigationManager.NavigateTo("/Cars/CarMasterListView");
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error saving car: {ex.Message}";
+        }
+    }
+
+    private void Cancel()
+    {
+        NavigationManager.NavigateTo("/Cars/CarMasterListView");
+    }
+}

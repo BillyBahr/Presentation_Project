@@ -1,0 +1,85 @@
+﻿@page "/MainMenu"
+
+@using BigIronRail.Blazor.Data.Repository
+@using Blazorise
+@using Microsoft.AspNetCore.Identity.EntityFrameworkCore
+@using System.IO
+
+@inject IRepository Repository
+
+@rendermode InteractiveServer
+
+
+<PageTitle>Main Menu</PageTitle>
+
+@* <LoadingIndicator @bind-Visible="@IsLoading" Color="Color.Danger"> *@
+<Container Class="my-5 mainmenu-container">
+    <Row>
+        <!-- Reports Card -->
+        <Column md="6" Class="mb-4">
+            <Card Class="mainmenu-card">
+                <CardHeader Class="b-card-header text-center">
+                    <h4>Reports</h4>
+                </CardHeader>
+                <CardBody Class="d-flex flex-column align-items-center">
+                    <div class="my-3"></div>
+                    <ListGroup Class="w-100 text-center">
+                        <ListGroupItem Class="b-list-group-item">
+                            <Link Class="text-white" To="Cars/SightingListView">Car Sightings</Link>
+                        </ListGroupItem>
+                        <ListGroupItem Class="b-list-group-item">
+                            <Link Class="text-white" To="#">Report Link 2</Link>
+                        </ListGroupItem>
+                        <ListGroupItem Class="b-list-group-item">
+                            <Link Class="text-white" To="#">Report Link 3</Link>
+                        </ListGroupItem>
+                        <ListGroupItem Class="b-list-group-item">
+                            <Link Class="text-white" To="#">Report Link 4</Link>
+                        </ListGroupItem>
+                        <ListGroupItem Class="b-list-group-item">
+                            <Link Class="text-white" To="#">Report Link 5</Link>
+                        </ListGroupItem>
+                        <ListGroupItem Class="b-list-group-item">
+                            <Link Class="text-white" To="#">Report Link 6</Link>
+                        </ListGroupItem>
+                    </ListGroup>
+                </CardBody>
+            </Card>
+        </Column>
+
+        <!-- Maintenance Card -->
+        <Column md="6" Class="mb-4">
+            <Card Class="mainmenu-card">
+                <CardHeader Class="b-card-header text-center">
+                    <h4>Maintenance</h4>
+                </CardHeader>
+                <CardBody Class="d-flex flex-column align-items-center">
+                    <div class="my-3"></div>
+                    <ListGroup Class="w-100 text-center">
+                        <ListGroupItem Class="b-list-group-item">
+                            <Link Class="text-white" To="Cars/CarMasterListView">Car Master Maintenance</Link>
+                        </ListGroupItem>
+                        <ListGroupItem Class="b-list-group-item">
+                            <Link Class="text-white" To="#">Maintenance Link 3</Link>
+                        </ListGroupItem>
+                        <ListGroupItem Class="b-list-group-item">
+                            <Link Class="text-white" To="#">Maintenance Link 3</Link>
+                        </ListGroupItem>
+                        <ListGroupItem Class="b-list-group-item">
+                            <Link Class="text-white" To="#">Maintenance Link 4</Link>
+                        </ListGroupItem>
+                        <ListGroupItem Class="b-list-group-item">
+                            <Link Class="text-white" To="#">Maintenance Link 5</Link>
+                        </ListGroupItem>
+                        <ListGroupItem Class="b-list-group-item">
+                            <Link Class="text-white" To="Cars/AddTestDatas">Add Test Data</Link>
+                        </ListGroupItem>
+                    </ListGroup>
+                </CardBody>
+            </Card>
+        </Column>
+    </Row>
+</Container>
+@* </LoadingIndicator>
+
+ *@ 

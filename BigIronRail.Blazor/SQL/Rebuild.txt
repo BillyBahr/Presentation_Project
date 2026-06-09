@@ -1,0 +1,132 @@
+﻿USE [db_ab9e0b_birdb]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CompanyMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CompanyMaster] DROP CONSTRAINT IF EXISTS [CK_CompanyMaster_BillingPeriodType]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[UserMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[UserMaster] DROP CONSTRAINT IF EXISTS [DF_User_AccountType]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[UserMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[UserMaster] DROP CONSTRAINT IF EXISTS [DF_UserMaster_IsSelected]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[UserMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[UserMaster] DROP CONSTRAINT IF EXISTS [DF_User_DateUpdated]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[UserMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[UserMaster] DROP CONSTRAINT IF EXISTS [DF_User_DateCreated]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[UserMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[UserMaster] DROP CONSTRAINT IF EXISTS [DF_User_IsActive]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CompanyMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CompanyMaster] DROP CONSTRAINT IF EXISTS [DF_CompanyMaster_DateUpdated]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CompanyMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CompanyMaster] DROP CONSTRAINT IF EXISTS [DF_CompanyMaster_DateCreated]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CompanyMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CompanyMaster] DROP CONSTRAINT IF EXISTS [DF_CompanyMaster_IsActive]
+GO
+/****** Object:  Table [bir].[UserMaster]    Script Date: 7/3/2025 6:26:11 PM ******/
+DROP TABLE IF EXISTS [bir].[UserMaster]
+GO
+/****** Object:  Table [bir].[CompanyMaster]    Script Date: 7/3/2025 6:26:11 PM ******/
+DROP TABLE IF EXISTS [bir].[CompanyMaster]
+GO
+/****** Object:  Table [bir].[CompanyMaster]    Script Date: 7/3/2025 6:26:11 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [bir].[CompanyMaster](
+	[CompanyMasterId] [int] IDENTITY(79284,1) NOT NULL,
+	[IsActive] [bit] NULL,
+	[CompanyName] [varchar](255) NULL,
+	[LegalName] [varchar](255) NULL,
+	[Website] [varchar](255) NULL,
+	[Address1] [varchar](255) NULL,
+	[Address2] [varchar](255) NULL,
+	[City] [varchar](100) NULL,
+	[State] [varchar](50) NULL,
+	[ZipCode] [varchar](20) NULL,
+	[ContactName] [varchar](255) NULL,
+	[Telephone] [varchar](20) NULL,
+	[Fax] [varchar](20) NULL,
+	[Email] [varchar](255) NULL,
+	[ContractExpireDate] [datetime2](7) NULL,
+	[BillingStartDate] [datetime2](7) NULL,
+	[BillingPeriodType] [varchar](1) NULL,
+	[LastPaidDate] [datetime2](7) NULL,
+	[DateCreated] [datetime2](7) NULL,
+	[DateUpdated] [datetime2](7) NULL,
+ CONSTRAINT [PK_Company] PRIMARY KEY CLUSTERED 
+(
+	[CompanyMasterId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [bir].[UserMaster]    Script Date: 7/3/2025 6:26:12 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [bir].[UserMaster](
+	[UserMasterId] [int] IDENTITY(1,1) NOT NULL,
+	[CompanyMasterId] [int] NOT NULL,
+	[AspNetUserID] [nvarchar](450) NOT NULL,
+	[UserName] [nvarchar](256) NOT NULL,
+	[IsActive] [bit] NOT NULL,
+	[DateCreated] [datetime2](7) NOT NULL,
+	[DateUpdated] [datetime2](7) NOT NULL,
+	[IsSelected] [bit] NOT NULL,
+	[AccountType] [int] NOT NULL,
+ CONSTRAINT [PK_UserId] PRIMARY KEY CLUSTERED 
+(
+	[UserMasterId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+SET IDENTITY_INSERT [bir].[CompanyMaster] ON 
+GO
+INSERT [bir].[CompanyMaster] ([CompanyMasterId], [IsActive], [CompanyName], [LegalName], [Website], [Address1], [Address2], [City], [State], [ZipCode], [ContactName], [Telephone], [Fax], [Email], [ContractExpireDate], [BillingStartDate], [BillingPeriodType], [LastPaidDate], [DateCreated], [DateUpdated]) VALUES (79284, 1, N'BIG Iron Master', NULL, NULL, NULL, NULL, NULL, N'NJ', N'07044', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, CAST(N'2025-06-26T05:07:13.1488790' AS DateTime2), CAST(N'2025-06-26T05:07:13.1488790' AS DateTime2))
+GO
+INSERT [bir].[CompanyMaster] ([CompanyMasterId], [IsActive], [CompanyName], [LegalName], [Website], [Address1], [Address2], [City], [State], [ZipCode], [ContactName], [Telephone], [Fax], [Email], [ContractExpireDate], [BillingStartDate], [BillingPeriodType], [LastPaidDate], [DateCreated], [DateUpdated]) VALUES (79285, 1, N'Company 1', NULL, NULL, NULL, NULL, NULL, N'NJ', N'07044', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, CAST(N'2025-06-26T05:07:13.1488790' AS DateTime2), CAST(N'2025-06-26T05:07:13.1488790' AS DateTime2))
+GO
+INSERT [bir].[CompanyMaster] ([CompanyMasterId], [IsActive], [CompanyName], [LegalName], [Website], [Address1], [Address2], [City], [State], [ZipCode], [ContactName], [Telephone], [Fax], [Email], [ContractExpireDate], [BillingStartDate], [BillingPeriodType], [LastPaidDate], [DateCreated], [DateUpdated]) VALUES (79286, 1, N'Company 2 ', NULL, NULL, NULL, NULL, NULL, N'FL', N'33434', NULL, NULL, NULL, NULL, NULL, NULL, NULL, NULL, CAST(N'2025-06-26T05:07:46.6645905' AS DateTime2), CAST(N'2025-06-26T05:07:46.6645905' AS DateTime2))
+GO
+SET IDENTITY_INSERT [bir].[CompanyMaster] OFF
+GO
+SET IDENTITY_INSERT [bir].[UserMaster] ON 
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType]) VALUES (1, 79284, N'ggggg', N'Master@BigIronRail.com', 1, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 0, 0)
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType]) VALUES (2, 79285, N'ggggg', N'bbillybahr@aol.com', 1, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 1, 1)
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType]) VALUES (3, 79285, N'ggggg', N'1SNeto@gmail.com', 1, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 1, 2)
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType]) VALUES (4, 79286, N'ggggg', N'DTrump@BigIronRail.com', 1, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 1, 1)
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType]) VALUES (5, 79286, N'ggggg', N'JDVance@BigIronRail.com', 1, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 1, 2)
+GO
+SET IDENTITY_INSERT [bir].[UserMaster] OFF
+GO
+ALTER TABLE [bir].[CompanyMaster] ADD  CONSTRAINT [DF_CompanyMaster_IsActive]  DEFAULT ((1)) FOR [IsActive]
+GO
+ALTER TABLE [bir].[CompanyMaster] ADD  CONSTRAINT [DF_CompanyMaster_DateCreated]  DEFAULT (sysdatetime()) FOR [DateCreated]
+GO
+ALTER TABLE [bir].[CompanyMaster] ADD  CONSTRAINT [DF_CompanyMaster_DateUpdated]  DEFAULT (sysdatetime()) FOR [DateUpdated]
+GO
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_User_IsActive]  DEFAULT ((1)) FOR [IsActive]
+GO
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_User_DateCreated]  DEFAULT (getdate()) FOR [DateCreated]
+GO
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_User_DateUpdated]  DEFAULT (getdate()) FOR [DateUpdated]
+GO
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_UserMaster_IsSelected]  DEFAULT ((0)) FOR [IsSelected]
+GO
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_User_AccountType]  DEFAULT ((1)) FOR [AccountType]
+GO
+ALTER TABLE [bir].[CompanyMaster]  WITH CHECK ADD  CONSTRAINT [CK_CompanyMaster_BillingPeriodType] CHECK  (([BillingPeriodType]='Y' OR [BillingPeriodType]='S' OR [BillingPeriodType]='A' OR [BillingPeriodType]='Q' OR [BillingPeriodType]='M'))
+GO
+ALTER TABLE [bir].[CompanyMaster] CHECK CONSTRAINT [CK_CompanyMaster_BillingPeriodType]
+GO

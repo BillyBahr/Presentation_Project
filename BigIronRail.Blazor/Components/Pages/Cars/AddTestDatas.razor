@@ -1,0 +1,77 @@
+﻿@page "/Cars/AddTestDatas"
+@rendermode InteractiveServer
+
+@using System.ComponentModel.DataAnnotations
+@using BigIronRail.Blazor.Data
+@using BigIronRail.Blazor.Data.Repository
+@using BigIronRail.Blazor.BusinessObjects
+
+@inject IRepository repository
+@inject NavigationManager NavigationManager
+@inject ILogger<EditCarMaster> Logger
+
+<PageTitle>Add Test Deta</PageTitle>
+
+<h1>Add Test Deta</h1>
+ 
+ 
+    <div class="row">
+        <div class="col-md-4">
+             
+               
+                <button type="button" class="w-100 btn btn-lg btn-secondary mt-2" @onclick="Cancel">Cancel</button>
+          
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public int CarMasterId { get; set; }
+
+    private CarMaster? Car { get; set; }
+    private string? ErrorMessage { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+
+            //TODO: GET CURRENT COMPANY ID
+
+
+            // // Define the file path and company ID
+            // string filePath = Path.Combine(Directory.GetCurrentDirectory(), "CLMRoutes", "CLMRoute2.csv");
+            // int companyId = 79284;
+
+            // // Call the InsertTransactionFromFileAsync method
+            // int recordsInserted = await repository.InsertTransactionFromFileAsync(filePath, companyId);
+
+            // if (recordsInserted > 0)
+            // {
+            //     // Optionally, display a success message or a notification
+            //     Console.WriteLine($"Successfully inserted {recordsInserted} records.");
+            // }
+            // else
+            // {
+            //     Console.WriteLine("No records inserted.");
+            // }
+        }
+        catch (Exception ex)
+        {
+            // Handle any exceptions that occur
+            Console.WriteLine($"Error inserting transactions: {ex.Message}");
+        }
+        finally
+        {
+            NavigationManager.NavigateTo("/Cars/CarMasterListView");
+        }
+    }
+    private void Cancel()
+    {
+        NavigationManager.NavigateTo("/Cars/CarMasterListView");
+    }
+
+    
+}

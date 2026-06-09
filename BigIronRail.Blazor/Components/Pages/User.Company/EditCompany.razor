@@ -1,0 +1,289 @@
+﻿@page "/User.Company/EditCompany"
+@using BigIronRail.Blazor.BusinessObjects
+@using BigIronRail.Blazor.Data.Repository
+
+@inject UserState userState;
+@inject IRepository Repository
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+
+@rendermode InteractiveServer
+
+<h2>Edit <span style="color: #00008B; font-size: 0.8em;">@(CompanyMasterId.HasValue && Company != null ? Company.CompanyName : "Company")</span></h2>
+
+@if (ErrorMessage != null)
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+else if (Company == null && CompanyMasterId.HasValue)
+{
+    <p>Loading...</p>
+}
+else
+{
+    <EditForm Model="Company" OnSubmit="SaveCompany">
+        <DataAnnotationsValidator />
+        <div class="d-flex justify-content-end pe-3 mb-4">
+            <button type="submit" class="btn btn-sm btn-slate me-2">Save</button>
+            <button type="button" class="btn btn-sm btn-slate" @onclick="Cancel">Cancel</button>
+        </div>
+
+        <div class="container">
+            <div class="row">
+                <!-- Column 1 -->
+                <div class="col-md-6">
+                    <!-- Column 1 Box 1 -->
+                    <div class="card mb-4">
+                        <div class="mb-3 pt-3 ps-3">
+                            <label for="isActive" class="form-label">Active</label>
+                            <InputCheckbox id="isActive" class="chkb-form-check-input" @bind-Value="Company.IsActive" disabled="@(userState.AccountType != AccountTypes.ME)" />
+                            <ValidationMessage For="() => Company.IsActive" />
+                        </div>
+
+                        <div class="card-header">Company Information</div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="companyName" class="form-label">Company Name</label>
+                                <InputText id="companyName" class="form-control" @bind-Value="Company.CompanyName" disabled="@(userState.AccountType != AccountTypes.ME)" />
+                                <ValidationMessage For="() => Company.CompanyName" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="legalName" class="form-label">Legal Name</label>
+                                <InputText id="legalName" class="form-control" @bind-Value="Company.LegalName" />
+                                <ValidationMessage For="() => Company.LegalName" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="website" class="form-label">Website</label>
+                                <InputText id="website" class="form-control" @bind-Value="Company.Website" />
+                                <ValidationMessage For="() => Company.Website" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 1 Box 2 -->
+                    <div class="card mb-4">
+                        <div class="card-header">Address Information</div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="address1" class="form-label">Address 1</label>
+                                <InputText id="address1" class="form-control" @bind-Value="Company.Address1" />
+                                <ValidationMessage For="() => Company.Address1" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="address2" class="form-label">Address 2</label>
+                                <InputText id="address2" class="form-control" @bind-Value="Company.Address2" />
+                                <ValidationMessage For="() => Company.Address2" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="city" class="form-label">City</label>
+                                <InputText id="city" class="form-control" @bind-Value="Company.City" />
+                                <ValidationMessage For="() => Company.City" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="state" class="form-label">State</label>
+                                <InputText id="state" class="form-control" @bind-Value="Company.State" />
+                                <ValidationMessage For="() => Company.State" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="zipCode" class="form-label">Zip Code</label>
+                                <InputText id="zipCode" class="form-control" @bind-Value="Company.ZipCode" />
+                                <ValidationMessage For="() => Company.ZipCode" />
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Column 2 -->
+                <div class="col-md-6">
+                    <!-- Column 2 Box 1 -->
+                    <div class="card mb-4">
+                        <div class="card-header">Contact Information</div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="contactName" class="form-label">Contact Name</label>
+                                <InputText id="contactName" class="form-control" @bind-Value="Company.ContactName" />
+                                <ValidationMessage For="() => Company.ContactName" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="telephone" class="form-label">Telephone</label>
+                                <InputText id="telephone" class="form-control" @bind-Value="Company.Telephone" />
+                                <ValidationMessage For="() => Company.Telephone" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="fax" class="form-label">Fax</label>
+                                <InputText id="fax" class="form-control" @bind-Value="Company.Fax" />
+                                <ValidationMessage For="() => Company.Fax" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="email" class="form-label">Email</label>
+                                <InputText id="email" class="form-control" @bind-Value="Company.Email" />
+                                <ValidationMessage For="() => Company.Email" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Column 2 Box 2 -->
+                    <div class="card mb-4">
+                        <div class="card-header">Billing Information</div>
+                        <div class="card-body">
+                            <div class="mb-3">
+                                <label for="contractExpireDate" class="form-label">Contract Expire Date</label>
+                                <InputDate id="contractExpireDate" class="form-control" @bind-Value="Company.ContractExpireDate" />
+                                <ValidationMessage For="() => Company.ContractExpireDate" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="billingStartDate" class="form-label">Billing Start Date</label>
+                                <InputDate id="billingStartDate" class="form-control" @bind-Value="Company.BillingStartDate" />
+                                <ValidationMessage For="() => Company.BillingStartDate" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="billingPeriodType" class="form-label">Billing Period Type</label>
+                                <InputSelect id="billingPeriodType" class="form-control" @bind-Value="Company.BillingPeriodType">
+                                    @foreach (var period in Enum.GetValues(typeof(CompanyMaster.BillingPeriodTypes)))
+                                    {
+                                        <option value="@period">@period</option>
+                                    }
+                                </InputSelect>
+                                <ValidationMessage For="() => Company.BillingPeriodType" />
+                            </div>
+                            <div class="mb-3">
+                                <label for="lastPaidDate" class="form-label">Last Paid Date</label>
+                                <InputDate id="lastPaidDate" class="form-control" @bind-Value="Company.LastPaidDate" />
+                                <ValidationMessage For="() => Company.LastPaidDate" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tracking Card -->
+                    <!-- Tracking Card -->
+                    <div class="card mb-4">
+                        <div class="card-header">Tracking</div>
+                        <div class="card-body">
+                            <div class="form-check mb-2 d-flex align-items-center">
+                                <InputCheckbox id="isTrackByDepartment" class="chkb-form-check-input" @bind-Value="Company.IsTrackByDepartment" />
+                                <label class="form-check-label ms-2" for="isTrackByDepartment">Is Track by Department</label>
+
+                                @if (Company.IsTrackByDepartment)
+                                {
+                                    <button type="button" class="btn btn-sm btn-slate ms-3" @onclick="NavigateToDepartments">
+                                       Departments
+                                    </button>
+                                }
+                            </div>
+                            <div class="form-check mb-2">
+                                <InputCheckbox id="isTrackByOrder" class="chkb-form-check-input" @bind-Value="Company.IsTrackByOrder" />
+                                <label class="form-check-label" for="isTrackByOrder">Is Track by Order</label>
+                            </div>
+                            <div class="form-check mb-2">
+                                <InputCheckbox id="isTrackByProduct" class="chkb-form-check-input" @bind-Value="Company.IsTrackByProduct" />
+                                <label class="form-check-label" for="isTrackByProduct">Is Track by Product</label>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <div class="d-flex justify-content-end pe-3 mb-4">
+            <button type="submit" class="btn btn-sm btn-slate me-2">Save</button>
+            <button type="button" class="btn btn-sm btn-slate" @onclick="Cancel">Cancel</button>
+        </div>
+    </EditForm>
+}
+
+@code {
+    [Parameter]
+    [SupplyParameterFromQuery]
+    public int? companyId { get; set; }
+
+    public int? CompanyMasterId { get; set; }
+
+    private CompanyMaster Company { get; set; } = new CompanyMaster();
+    private string ErrorMessage { get; set; }
+
+    protected override async Task OnInitializedAsync()
+    {
+        CompanyMasterId = companyId;
+
+        try
+        {
+            if (CompanyMasterId.HasValue && CompanyMasterId.Value > 0)
+            {
+                Company = await Repository.GetCompanyByIdAsync(CompanyMasterId.Value);
+            }
+            else if (userState.CompanyMasterId > 0)
+            {
+                Company = await Repository.GetCompanyByIdAsync(userState.CompanyMasterId);
+            }
+            else
+            {
+                ErrorMessage = "No Company ID was provided.";
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error loading company: {ex.Message}";
+        }
+    }
+
+    private async Task SaveCompany()
+    {
+        try
+        {
+            if (CompanyMasterId.HasValue)
+            {
+                await Repository.UpdateCompanyAsync(Company);
+            }
+            else
+            {
+                await Repository.AddCompanyAsync(Company);
+            }
+
+            // If tracking by department is enabled, create initial department
+            if (Company.IsTrackByDepartment)
+            {
+                // Placeholder: call Repository.AddDepartmentAsync(new Department { ... });
+                // I will create repository calls as per your instruction
+            }
+
+            NextNavigation();
+        }
+        catch (KeyNotFoundException ex)
+        {
+            ErrorMessage = $"Save failed: {ex.Message}";
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error saving company: {ex.Message}";
+        }
+    }
+
+
+    private void Cancel()
+    {
+        NextNavigation();
+    }
+
+    private void NextNavigation()
+    {
+        if (userState.AccountType == AccountTypes.ME)
+        {
+            Navigation.NavigateTo("/User.Company/CompanyListView");
+        }
+        else
+        {
+            Navigation.NavigateTo("/Account/Success");
+        }
+    }
+
+    private void NavigateToDepartments()
+    {
+        if (CompanyMasterId.HasValue && CompanyMasterId.Value > 0)
+        {
+            Navigation.NavigateTo($"/DeptOrdProd/DepartmentListView?companyId={CompanyMasterId.Value}");
+        }
+    }
+
+
+}

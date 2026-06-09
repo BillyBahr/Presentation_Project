@@ -1,0 +1,22 @@
+﻿@page "/Account/Logout"
+
+@using BigIronRail.Blazor.Data
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject NavigationManager NavigationManager
+
+<h1>Logout</h1>
+
+<p>Logging you out...</p>
+
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        // Perform the sign-out operation
+        await SignInManager.SignOutAsync();
+
+        // Navigate to the home page after logout
+        NavigationManager.NavigateTo("/");
+    }
+}
+}

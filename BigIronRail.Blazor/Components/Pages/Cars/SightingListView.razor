@@ -1,0 +1,147 @@
+﻿@page "/Cars/SightingListView"
+@rendermode InteractiveServer
+
+@using BigIronRail.Blazor.BusinessObjects
+@using BigIronRail.Blazor.Components.Account
+@using BigIronRail.Blazor.Data
+@using BigIronRail.Blazor.Data.Repository
+@using Blazorise
+@using Blazorise.DataGrid
+@using Blazorise.LoadingIndicator
+@using Microsoft.AspNetCore.Identity
+
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+@inject IdentityUserAccessor UserAccessor
+@inject UserState userState
+@inject IRepository Repository
+@inject NavigationManager Navigation
+@inject IUserProvisioningService ProvisioningService
+
+<h1>Sighting List View</h1>
+
+<Modal @ref="confirmationModal" Visible="@showConfirmationModal" Backdrop="Backdrop.True">
+    <ModalContent>
+        <ModalHeader>
+            @confirmationTitle
+        </ModalHeader>
+        <ModalBody>
+            @confirmationMessage
+        </ModalBody>
+        <ModalFooter>
+            <Button Color="Color.Primary" @onclick="CloseModal">OK</Button>
+        </ModalFooter>
+    </ModalContent>
+</Modal>
+
+<LoadingIndicator @bind-Visible="@IsLoading" SpinnerColor="Color.Danger" BackgroundColor="Background.White">
+    @if (CarSummaries.Any())
+    {
+      @foreach (var car in CarSummaries)
+{
+            <div class="border p-2 mb-2">
+                <div class="d-flex align-items-center">
+                    <input type="checkbox" @bind="car.IsExpanded" class="me-2" />
+                    <strong>@car.CarName</strong> — Last seen: @car.LastSightingDate?.ToString("MM/dd/yy") @car.LastSightingTimeFormatted
+                </div>
+
+                @if (car.IsExpanded && car.Details.Any())
+                {
+                    <DataGrid TItem="SightingDetail"
+                              Data="@car.Details"
+                              ShowPager="true"
+                              PageSize="10"
+                              Sortable="true"
+                              Filterable="true"
+                              Responsive="true"
+                              Striped="true"
+                              Dense="true"
+                              Class="mt-3">
+                        <DataGridColumns>
+                            <DataGridColumn TItem="SightingDetail" Field="SightingDateFormatted" Caption="Date" />
+                            <DataGridColumn TItem="SightingDetail" Field="SightingTimeFormatted" Caption="Time" />
+                            <DataGridColumn TItem="SightingDetail" Field="LoadEmpty" Caption="L/E" />
+                            <DataGridColumn TItem="SightingDetail" Field="SightingCity" Caption="City" />
+                            <DataGridColumn TItem="SightingDetail" Field="SightingState" Caption="State" />
+                            <DataGridColumn TItem="SightingDetail" Field="Road" Caption="Road" />
+                            <DataGridColumn TItem="SightingDetail" Field="DestinationCity" Caption="Dest. City" />
+                            <DataGridColumn TItem="SightingDetail" Field="DestinationState" Caption="Dest. State" />
+                        </DataGridColumns>
+                    </DataGrid>
+                }
+    </div>
+}
+
+    }
+</LoadingIndicator>
+
+@if (ErrorMessage != null)
+{
+    <div class="alert alert-danger mt-3">@ErrorMessage</div>
+}
+
+@code {
+    private List<SightingSummary> CarSummaries { get; set; } = new();
+    private string? ErrorMessage { get; set; }
+    public bool IsLoading { get; set; } = false;
+
+    private Modal? confirmationModal;
+
+    private string confirmationTitle = "Sighting Notice";
+    private string confirmationMessage = "There are no active/rolling cars with sightings.";
+    private bool showConfirmationModal = false;
+      
+    protected override async Task OnInitializedAsync()
+    {
+        if (userState.UserMasterId == 0)
+        {
+            Navigation.NavigateTo($"Account/Login", forceLoad: true);
+            return;
+        }
+
+        IsLoading = true;
+        StateHasChanged();
+
+        await LoadCarSummariesAsync();
+    }
+
+    private async Task LoadCarSummariesAsync()
+    {
+        try
+        {
+            CarSummaries = await Repository.GetGroupedCarSummariesAsync(userState.CompanyMasterId);
+
+            if (!CarSummaries.Any())
+            {
+                showConfirmationModal = true;
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error loading car summaries: {ex.Message}";
+        }
+        finally
+        {
+            IsLoading = false;
+            StateHasChanged();
+        }
+    }
+
+
+    private void CloseModal() => showConfirmationModal = false;
+
+    private string FormatDate(string? yymmdd)
+    {
+        if (DateTime.TryParseExact(yymmdd, "yyMMdd", null, System.Globalization.DateTimeStyles.None, out var dt))
+            return dt.ToString("MM/dd/yy");
+        return "";
+    }
+
+    private string FormatTime(string? hhmm)
+    {
+        if (!string.IsNullOrEmpty(hhmm) && hhmm.Length == 4)
+            return $"{hhmm.Substring(0, 2)}:{hhmm.Substring(2, 2)}";
+        return "";
+    }
+ 
+}

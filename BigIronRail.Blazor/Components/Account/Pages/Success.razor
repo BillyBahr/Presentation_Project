@@ -1,0 +1,53 @@
+﻿@page "/Account/Success"
+
+@using System.Text
+@using BigIronRail.Blazor.Data.Repository
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.WebUtilities
+@using BigIronRail.Blazor.Data
+
+@inject UserManager<ApplicationUser> UserManager
+@inject IEmailSender<ApplicationUser> EmailSender
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+@inject IRepository repository;
+@inject UserState UserState;
+
+
+@rendermode InteractiveServer
+
+<h3>Success</h3>
+
+
+<StatusMessage Message="@statusMessage" />
+
+
+@code {
+    public string statusMessage { get; set; } = string.Empty;
+
+    [CascadingParameter]
+    private HttpContext HttpContext { get; set; } = default!;
+
+
+    [SupplyParameterFromQuery]
+    private string? Email { get; set; }
+
+    protected override void  OnInitialized()
+    {
+        
+        if (UserState is not null)
+        {
+          //  HttpContext.Response.StatusCode = StatusCodes.Status200OK;  
+            statusMessage = UserState.CompanyName + " Rules!"; 
+        }
+        else
+        {
+
+          //  HttpContext.Response.StatusCode = StatusCodes.Status303SeeOther;
+            statusMessage = "crap";
+        }
+
+    
+    }
+
+}

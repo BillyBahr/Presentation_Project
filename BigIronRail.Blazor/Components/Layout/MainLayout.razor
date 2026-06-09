@@ -1,0 +1,205 @@
+﻿@using BigIronRail.Blazor.Data
+@using Microsoft.AspNetCore.Identity
+@using BigIronRail.Blazor.Data.Repository
+
+@inherits LayoutComponentBase
+@inject SignInManager<ApplicationUser> SignInManager
+@inject NavigationManager NavigationManager
+@inject IRepository repository
+@inject UserState UserState
+@inject AuthenticationStateProvider AuthStateProvider
+
+<style>
+
+    .yellow-line {
+        height: 10px;
+        background-color: #fff200;
+    } 
+
+    .blue-line {
+        width: 10px; /* Thin line */
+        background-color: #a8e3fa;
+        position: absolute;
+        left: 0; /* Positioned to the left of the container */
+        top: 110px; /* Start below red bar (10px), nav bar (55px), user info (35px), and yellow line (10px) */
+        bottom: 53px !important; /* Stop at the top of the black line (10px black line + ~45px footer links) */
+    } 
+    .black-line {
+        height: 10px;
+        background-color: #000000;
+    }
+
+    .footer-links {
+        padding: 10px 20px;
+        background-color: #000000;
+        color: white;
+        text-align: center;
+    }
+
+        .footer-links a {
+            color: white;
+            margin: 0 15px;
+            text-decoration: none;
+        }
+
+            .footer-links a:hover {
+                text-decoration: underline;
+            } 
+
+</style>
+
+<div class="page d-flex">
+
+    <!-- Sidebar with vertically full-height logo -->
+    <div class="logo-box d-flex align-items-start justify-content-center" style="height: 160px;">
+        <div class="logo-box d-flex align-items-start justify-content-center" style="height: 160px;">
+            <div>
+                <img src="/MyImages/logo2.png"
+                     alt="Company Logo"
+                     style="padding: 20px; max-height: 140px; max-width: 100%; object-fit: contain;" />
+            </div>
+        </div>
+    </div>
+
+    <!-- Main content column -->
+    <div class="d-flex flex-column flex-grow-1" style="position: relative;">
+        <!-- Important for absolute positioning of the blue line -->
+        <!-- Top red bar (10px) -->
+        <div style="height: 10px; background-color: #bf1b2c;"></div>
+
+        <!-- Blue Vertical Line -->
+        <div id="blu-lin" class="blue-line"></div> <!-- Add the blue line to the left -->
+
+        <!-- Navigation bar (55px) -->
+        <div class="d-flex align-items-center justify-content-end px-4" style="background-color: #333333; height: 55px;">
+            <div class="d-flex align-items-center">
+                <AuthorizeView>
+                    <Authorized>
+
+                        @if (UserState.UserMasterId > 0)
+                        {
+                            <a href="/MainMenu" class="text-white me-3">Main</a>
+                            <a href="/Account/Logout" class="text-white me-3">Logout</a>
+                            <a href="/About" class="text-white me-3">About</a>
+                            <a href="/Cars/CarWatchList" title="View Watch List" style="padding: 20px;">
+                                <i class="fa-solid fa-bell bell-icon @((isActionNeeded ? "text-danger" : "text-gray")) ms-2"></i>
+                            </a>
+                            @* <a href="/Cars/CarWatchList" title="View Watch List" style="padding: 20px;">
+                                @if (isActionNeeded)
+                                {
+                                    <img src="/MyImages/BellAnimated5.gif" alt="Notification Bell" width="24" height="24" />
+                                }
+                                else
+                                {
+                                    <i class="fa-solid fa-bell bell-icon text-gray ms-2"></i>
+                                }
+                            </a> *@
+
+
+                            <div class="dropdown d-inline-block me-3">
+                                <a class="dropdown-toggle text-white" href="#" id="settingsDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="fa-solid fa-gear"></i>
+                                </a>
+                                <ul class="dropdown-menu" aria-labelledby="settingsDropdown">
+                                    @if (UserState.AccountType == AccountTypes.ME)
+                                    {
+                                        <li><a class="dropdown-item" href="/Account/Register">Register</a></li>
+                                        <li><a class="dropdown-item" href="/User.Company/UserListView">User Maintenance</a></li>
+                                        <li><a class="dropdown-item" href="/User.Company/CompanyListView">Company Maintenance</a></li>
+                                        <li><a class="dropdown-item" href="/Cars/CarMasterListView">Car Master Maintenance</a></li>
+                                        <li><a class="dropdown-item" href="FTP/Ftp-Monitor">Manage Service</a></li>
+                                    }
+                                    @if (UserState.AccountType == AccountTypes.CompanyMaster)
+                                    {
+                                        <li><a class="dropdown-item" href="/User.Company/UserListView">User Maintenance</a></li>
+                                        <li><a class="dropdown-item" href="/User.Company/EditCompany?companyid=@UserState.CompanyMasterId">Edit Company</a></li>
+                                    }
+                                    @if (UserState.AccountType == AccountTypes.User)
+                                    {
+                                        <li><a class="dropdown-item" href="/Account/ForgotPassword">Change Password</a></li>
+                                    }
+                                    else
+                                    {
+                                        <li><a class="dropdown-item" href="/Account/ForgotPassword">Reset Password</a></li>
+                                    }
+                                </ul>
+                            </div>
+                        }
+                        else
+                        {
+                            <a href="/" class="text-white me-3">Home</a>
+                            <a href="/Account/Login" class="text-white me-3">Login</a>
+                            <a href="/About" class="text-white me-3">About</a>
+                        }
+                    </Authorized>
+                    <NotAuthorized>
+                            <a href="/" class="text-white me-3">Home</a>
+                            <a href="/Account/Login" class="text-white me-3">Login</a>
+                            <a href="/About" class="text-white me-3">About</a>
+                        
+                    </NotAuthorized>
+                </AuthorizeView>
+            </div>
+        </div>
+
+        <!-- User Info Bar (35px, charcoal background) -->
+        <div style="background-color: #393536; height: 35px;" class="d-flex align-items-center px-4 text-white small">
+            <AuthorizeView>
+                <Authorized>
+                    @if (!string.IsNullOrWhiteSpace(UserState.UserName))
+                    {
+                        <span class="me-3 fw-bold">Hello: @UserState.UserName</span>
+                        <span class="me-3">Company: @UserState.CompanyName</span>
+                        <span class="me-3">Account Type: @UserState.AccountType</span>
+                    }
+                </Authorized>
+            </AuthorizeView>
+        </div>
+
+        <!-- Yellow Line (with same height as red top line) -->
+        <div class="yellow-line"></div>
+
+        <!-- Page content -->
+        <article class="content px-4">
+            @Body
+        </article>
+
+        <!-- Black horizontal line -->
+        <div class="black-line"></div>
+
+        <!-- Footer with copyright and terms -->
+        <div class="footer-links">
+            <a href="/Copyright">Copyright © 2025 BigIronRail</a>
+            <a href="/Terms">Terms and Agreements</a>
+        </div>
+    </div>
+</div>
+
+@code {
+
+    private bool isActionNeeded = false;
+    List<CarMaster> Cars = new();
+
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        if (UserState.CompanyMasterId == 0)
+        {
+            isActionNeeded = false;
+            return;
+        }
+
+        Cars = await repository.GetAllCarsOnWatchListByCompany(UserState.CompanyMasterId);
+        if(Cars.Count > 0 )
+             isActionNeeded = true;
+        else
+            isActionNeeded = false;
+          
+
+        var authState = await AuthStateProvider.GetAuthenticationStateAsync();
+        var user = authState.User;
+
+     
+      }
+}

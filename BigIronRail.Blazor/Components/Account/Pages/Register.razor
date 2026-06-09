@@ -1,0 +1,297 @@
+﻿@page "/Account/Register"
+
+@rendermode InteractiveServer
+
+@using System.ComponentModel.DataAnnotations
+@using System.Text
+@using System.Text.Encodings.Web
+@using BigIronRail.Blazor.Data.Repository
+@using Microsoft.AspNetCore.Identity
+@using Microsoft.AspNetCore.WebUtilities
+@using BigIronRail.Blazor.Data
+@using BigIronRail.Blazor.BusinessObjects
+
+@inject IRepository repository;
+@inject UserState UserState;
+@inject UserManager<ApplicationUser> UserManager
+@inject IUserStore<ApplicationUser> UserStore
+@inject SignInManager<ApplicationUser> SignInManager
+@inject IEmailSender<ApplicationUser> EmailSender
+@inject ILogger<Register> Logger
+@inject NavigationManager NavigationManager
+@inject IdentityRedirectManager RedirectManager
+@inject IUserProvisioningService ProvisioningService
+
+<PageTitle>Register</PageTitle>
+ 
+<h1>Register</h1>
+
+<div class="row">
+    <div class="col-md-4">
+        <StatusMessage Message="@Message" />
+        <EditForm Model="Input" asp-route-returnUrl="@ReturnUrl" method="post" OnValidSubmit="RegisterUser" FormName="register">
+            <div class="d-flex justify-content-end pe-3 mb-4">
+                <button type="submit" class="btn btn-sm btn-slate me-2">Register</button>
+                <button type="button" class="btn btn-sm btn-slate" @onclick="Cancel">Cancel</button>
+            </div>
+
+
+            <DataAnnotationsValidator />
+            <h2>Create a new account.</h2>
+            <hr />
+          @* <ValidationSummary class="text-danger" role="alert" /> *@  
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.CompanyName" class="form-control" autocomplete="companyname" aria-required="true" placeholder="The Awesome New Company" />
+                <label for="companyname">Company Name</label>
+                <ValidationMessage For="() => Input.CompanyName" class="text-danger" />
+            </div>
+            
+            <div class="form-floating mb-3">
+                <InputSelect @bind-Value="Input.BillingPeriodType" class="form-control" aria-required="true">
+                    @foreach (var period in Enum.GetValues(typeof(CompanyMaster.BillingPeriodTypes)))
+                    {
+                        <option value="@period">@period</option>
+                    }
+                </InputSelect>
+                <label for="billingperiodtype">Billing Period</label>
+                <ValidationMessage For="() => Input.BillingPeriodType" class="text-danger" />
+            </div>
+
+            <div class="form-floating mb-3">
+                <InputText @bind-Value="Input.Email" class="form-control" autocomplete="username" aria-required="true" placeholder="name@example.com" />
+                <label for="email">Email</label>
+                <ValidationMessage For="() => Input.Email" class="text-danger" />
+            </div>
+            <div class="form-floating mb-3">
+                <InputText type="password" @bind-Value="Input.Password" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                <label for="password">Password</label>
+                <ValidationMessage For="() => Input.Password" class="text-danger" />
+            </div>
+            <div class="form-floating mb-3">
+                <InputText type="password" @bind-Value="Input.ConfirmPassword" class="form-control" autocomplete="new-password" aria-required="true" placeholder="password" />
+                <label for="confirm-password">Confirm Password</label>
+                <ValidationMessage For="() => Input.ConfirmPassword" class="text-danger" />
+            </div>
+            <div class="form-floating mb-3">
+                <InputSelect @bind-Value="Input.AccountType" class="form-control" aria-required="true">
+                    @foreach (var acctype in Enum.GetValues(typeof(AccountTypes)))
+                    {
+                    <option value="@acctype">@acctype</option>
+                    }
+                </InputSelect>
+                <label for="accounttype">Account Type</label>
+                <ValidationMessage For="() => Input.AccountType" class=" text-danger" />
+            </div>
+
+            <div class="d-flex justify-content-end pe-3 mb-4">
+                <button type="submit" class="btn btn-sm btn-slate me-2">Register</button>
+                <button type="button" class="btn btn-sm btn-slate" @onclick="Cancel">Cancel</button>
+            </div>
+        </EditForm>
+    </div>
+   @*  <div class="col-md-6 col-md-offset-2">
+        <section>
+            <h3>Use another service to register.</h3>
+            <hr />
+            <ExternalLoginPicker />
+        </section>
+    </div> *@
+</div>
+
+@code {
+    private IEnumerable<IdentityError>? identityErrors;
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = new();
+
+    [SupplyParameterFromQuery]
+    private string? ReturnUrl { get; set; }
+
+    private string? Message => identityErrors is null ? null : $"Error: {string.Join(", ", identityErrors.Select(error => error.Description))}";
+
+    protected override void OnInitialized()
+    {
+        // for testing 
+        Input.Email =  "_name@example.com";
+        Input.BillingPeriodType = CompanyMaster.BillingPeriodTypes.Quarterly;
+        Input.CompanyName = "Cheese " ;
+        Input.Password = "Nowmbie01#77";
+        Input.ConfirmPassword = "Nowmbie01#77";
+        Input.AccountType = AccountTypes.CompanyMaster;
+    }
+
+    public async Task RegisterUser(EditContext editContext)
+    {
+        // for testing 
+        var t = repository.GetUserLastUserID();
+        Input.Email = t + "_name@example.com";
+        Input.BillingPeriodType = CompanyMaster.BillingPeriodTypes.Quarterly;
+        Input.CompanyName = "Cheese " + t;
+        Input.Password = "Nowmbie01#77";
+        Input.ConfirmPassword = "Nowmbie01#77";
+        Input.AccountType = AccountTypes.CompanyMaster;
+
+
+
+        // 1. Create the ApplicationUser (Identity layer)
+        var user = CreateUser();
+
+        await UserStore.SetUserNameAsync(user, Input.Email, CancellationToken.None);
+        var emailStore = GetEmailStore();
+        await emailStore.SetEmailAsync(user, Input.Email, CancellationToken.None);
+
+        var result = await UserManager.CreateAsync(user, Input.Password);
+
+        if (!result.Succeeded)
+        {
+            identityErrors = result.Errors;
+            return;
+        }
+
+        Logger.LogInformation("User created a new account with password.");
+
+        // 2. Send Email Confirmation
+        // var userId = await UserManager.GetUserIdAsync(user);
+        // var code = await UserManager.GenerateEmailConfirmationTokenAsync(user);
+        // code = WebEncoders.Base64UrlEncode(Encoding.UTF8.GetBytes(code));
+
+        // var callbackUrl = NavigationManager.GetUriWithQueryParameters(
+        //     NavigationManager.ToAbsoluteUri("Account/ConfirmEmail").AbsoluteUri,
+        //     new Dictionary<string, object?>
+        //     {
+        //         ["userId"] = userId,
+        //         ["code"] = code,
+        //         ["returnUrl"] = ReturnUrl
+        //     });
+
+        //  await EmailSender.SendConfirmationLinkAsync(user, Input.Email, HtmlEncoder.Default.Encode(callbackUrl));
+
+        // 3. Add Custom Business Entities AFTER Identity operations complete
+        // if (UserManager.Options.SignIn.RequireConfirmedAccount)
+        // {
+        // bool success = await ProvisioningService.RegisterCompanyAndLinkUserAsync(
+        //     user.Id,
+        //     Input.Email,
+        //     Input.CompanyName,
+        //     Input.BillingPeriodType);
+
+        // if (success)
+        // {
+        //     RedirectManager.RedirectTo(
+        //         "Account/RegisterConfirmation",
+        //         new() { ["email"] = Input.Email, ["returnUrl"] = ReturnUrl });
+
+        //     return;
+        // }
+        //  }
+
+        // 4. Sign In and Redirect
+        // if (UserManager.Options.SignIn.RequireConfirmedAccount)
+        // {
+        //     await SignInManager.SignInAsync(user, isPersistent: false);
+        // }
+
+        var r =  await  repository.UpdateEmailConfirmedAsync(Input.Email, true);
+
+
+        if (UserManager.Options.SignIn.RequireConfirmedAccount)
+        {
+            var companyMasterId = await ProvisioningService.RegisterCompanyAndLinkUserAsync(
+                        user.Id,
+                        Input.Email,
+                        Input.CompanyName,
+                        Input.BillingPeriodType,
+                        Input.AccountType
+             );
+
+            if (companyMasterId is not null && companyMasterId == 0)
+            {
+                identityErrors = new List<IdentityError>
+                    {
+                        new IdentityError { Description = "An error occurred while registering the company. Please try again or contact support." }
+                    };
+                return;
+            }
+
+            if (companyMasterId is not null && companyMasterId.HasValue)
+            {
+                // Set UserState
+                // UserState.UserName = Input.Email;
+                // UserState.CompanyMasterId = companyMasterId.Value;
+                // UserState.AccountType = AccountTypes.CompanyMaster;
+
+
+
+                //  NavigationManager.NavigateTo($"/User.Company/EditCompany/{companyMasterId}");
+                NavigationManager.NavigateTo($"/User.Company/EditCompany?companyid={companyMasterId}", forceLoad: true);
+                return;                
+            }
+
+            RedirectManager.RedirectTo(ReturnUrl);
+        }
+
+    }
+
+
+    private ApplicationUser CreateUser()
+    {
+        try
+        {
+            return Activator.CreateInstance<ApplicationUser>();
+            //  await repository.AddUserAsync(userMaster);
+        }
+        catch
+        {
+            throw new InvalidOperationException($"Can't create an instance of '{nameof(ApplicationUser)}'. " +
+                $"Ensure that '{nameof(ApplicationUser)}' is not an abstract class and has a parameterless constructor.");
+        }
+    }
+
+
+
+    private IUserEmailStore<ApplicationUser> GetEmailStore()
+    {
+        if (!UserManager.SupportsUserEmail)
+        {
+            throw new NotSupportedException("The default UI requires a user store with email support.");
+        }
+        return (IUserEmailStore<ApplicationUser>)UserStore;
+    }
+
+    private void Cancel()
+    {
+        NavigationManager.NavigateTo("/User.Company/CompanyListView");
+    }
+
+   
+    private sealed class InputModel
+    {
+        [Required]
+        [Display(Name = "Company Name")]
+        public string CompanyName { get; set; } = "";
+
+        [Required]
+        [Display(Name = "Billing Period")]
+        public CompanyMaster.BillingPeriodTypes BillingPeriodType { get; set; }
+
+        [Required]
+        [EmailAddress]
+        [Display(Name = "Email")]
+        public string Email { get; set; } = "";
+
+        [Required]
+        [StringLength(100, ErrorMessage = "The {0} must be at least {2} and at max {1} characters long.", MinimumLength = 6)]
+        [DataType(DataType.Password)]
+        [Display(Name = "Password")]
+        public string Password { get; set; } = "";
+
+        [DataType(DataType.Password)]
+        [Display(Name = "Confirm password")]
+        [Compare("Password", ErrorMessage = "The password and confirmation password do not match.")]
+        public string ConfirmPassword { get; set; } = "";
+
+        [Required]
+        [Display(Name = "Account Type")]
+        public AccountTypes AccountType { get; set; }
+    }
+}

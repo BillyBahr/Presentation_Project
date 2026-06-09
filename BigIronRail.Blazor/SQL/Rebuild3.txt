@@ -1,0 +1,959 @@
+﻿USE [db_ab9e0b_birdb]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[AspNetUserTokens]') AND type in (N'U'))
+ALTER TABLE [dbo].[AspNetUserTokens] DROP CONSTRAINT IF EXISTS [FK_AspNetUserTokens_AspNetUsers_UserId]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[AspNetUserRoles]') AND type in (N'U'))
+ALTER TABLE [dbo].[AspNetUserRoles] DROP CONSTRAINT IF EXISTS [FK_AspNetUserRoles_AspNetUsers_UserId]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[AspNetUserRoles]') AND type in (N'U'))
+ALTER TABLE [dbo].[AspNetUserRoles] DROP CONSTRAINT IF EXISTS [FK_AspNetUserRoles_AspNetRoles_RoleId]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[AspNetUserLogins]') AND type in (N'U'))
+ALTER TABLE [dbo].[AspNetUserLogins] DROP CONSTRAINT IF EXISTS [FK_AspNetUserLogins_AspNetUsers_UserId]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[AspNetUserClaims]') AND type in (N'U'))
+ALTER TABLE [dbo].[AspNetUserClaims] DROP CONSTRAINT IF EXISTS [FK_AspNetUserClaims_AspNetUsers_UserId]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[AspNetRoleClaims]') AND type in (N'U'))
+ALTER TABLE [dbo].[AspNetRoleClaims] DROP CONSTRAINT IF EXISTS [FK_AspNetRoleClaims_AspNetRoles_RoleId]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[UserMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[UserMaster] DROP CONSTRAINT IF EXISTS [DF_User_AccountType]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[UserMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[UserMaster] DROP CONSTRAINT IF EXISTS [DF_UserMaster_IsSelected]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[UserMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[UserMaster] DROP CONSTRAINT IF EXISTS [DF_User_DateUpdated]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[UserMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[UserMaster] DROP CONSTRAINT IF EXISTS [DF_User_DateCreated]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[UserMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[UserMaster] DROP CONSTRAINT IF EXISTS [DF_User_IsActive]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[TransactionMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[TransactionMaster] DROP CONSTRAINT IF EXISTS [DF__Transacti__FlatC__7325FEFD]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[TransactionMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[TransactionMaster] DROP CONSTRAINT IF EXISTS [DF__Transacti__FlatC__7231DAC4]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[TransactionMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[TransactionMaster] DROP CONSTRAINT IF EXISTS [DF__Transaction__Flg__713DB68B]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[TransactionMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[TransactionMaster] DROP CONSTRAINT IF EXISTS [DF__Transaction__Src__70499252]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[TransactionMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[TransactionMaster] DROP CONSTRAINT IF EXISTS [DF__Transacti__ZipCo__6F556E19]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[TransactionMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[TransactionMaster] DROP CONSTRAINT IF EXISTS [DF__Transacti__Desti__6E6149E0]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[TransactionMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[TransactionMaster] DROP CONSTRAINT IF EXISTS [DF__Transacti__Desti__6D6D25A7]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[TransactionMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[TransactionMaster] DROP CONSTRAINT IF EXISTS [DF__Transactio__Road__6C79016E]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[TransactionMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[TransactionMaster] DROP CONSTRAINT IF EXISTS [DF__Transacti__Junct__6B84DD35]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[TransactionMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[TransactionMaster] DROP CONSTRAINT IF EXISTS [DF__Transacti__LoadE__6A90B8FC]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[TransactionMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[TransactionMaster] DROP CONSTRAINT IF EXISTS [DF__Transacti__Sight__699C94C3]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[TransactionMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[TransactionMaster] DROP CONSTRAINT IF EXISTS [DF__Transacti__Sight__68A8708A]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[TransactionMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[TransactionMaster] DROP CONSTRAINT IF EXISTS [DF__Transacti__DateO__67B44C51]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[FTPService]') AND type in (N'U'))
+ALTER TABLE [bir].[FTPService] DROP CONSTRAINT IF EXISTS [DF_bir_FTPService_Status]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CompanyMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CompanyMaster] DROP CONSTRAINT IF EXISTS [DF_CompanyMaster_DateUpdated]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CompanyMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CompanyMaster] DROP CONSTRAINT IF EXISTS [DF_CompanyMaster_DateCreated]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CompanyMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CompanyMaster] DROP CONSTRAINT IF EXISTS [DF_CompanyMaster_LastPaidDate]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CompanyMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CompanyMaster] DROP CONSTRAINT IF EXISTS [DF_CompanyMaster_BillingStartDate]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CompanyMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CompanyMaster] DROP CONSTRAINT IF EXISTS [DF_CompanyMaster_ContractExpireDate]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CompanyMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CompanyMaster] DROP CONSTRAINT IF EXISTS [DF_CompanyMaster_IsActive]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CarMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CarMaster] DROP CONSTRAINT IF EXISTS [DF__CarMaster__LastP__79D2FC8C]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CarMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CarMaster] DROP CONSTRAINT IF EXISTS [DF__CarMaster__CarSt__78DED853]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CarMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CarMaster] DROP CONSTRAINT IF EXISTS [DF__CarMaster__Owner__76026BA8]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CarMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CarMaster] DROP CONSTRAINT IF EXISTS [DF__CarMaster__IsAdd__750E476F]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CarMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CarMaster] DROP CONSTRAINT IF EXISTS [DF__CarMaster__IsWat__741A2336]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CarMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CarMaster] DROP CONSTRAINT IF EXISTS [DF__CarMaster__IsSel__51FA155C]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CarMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CarMaster] DROP CONSTRAINT IF EXISTS [DF__CarMaster__IsAct__5105F123]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CarMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CarMaster] DROP CONSTRAINT IF EXISTS [DF__CarMaster__Compa__5011CCEA]
+GO
+/****** Object:  Index [UserNameIndex]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP INDEX IF EXISTS [UserNameIndex] ON [dbo].[AspNetUsers]
+GO
+/****** Object:  Index [EmailIndex]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP INDEX IF EXISTS [EmailIndex] ON [dbo].[AspNetUsers]
+GO
+/****** Object:  Index [IX_AspNetUserRoles_RoleId]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP INDEX IF EXISTS [IX_AspNetUserRoles_RoleId] ON [dbo].[AspNetUserRoles]
+GO
+/****** Object:  Index [IX_AspNetUserLogins_UserId]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP INDEX IF EXISTS [IX_AspNetUserLogins_UserId] ON [dbo].[AspNetUserLogins]
+GO
+/****** Object:  Index [IX_AspNetUserClaims_UserId]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP INDEX IF EXISTS [IX_AspNetUserClaims_UserId] ON [dbo].[AspNetUserClaims]
+GO
+/****** Object:  Index [RoleNameIndex]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP INDEX IF EXISTS [RoleNameIndex] ON [dbo].[AspNetRoles]
+GO
+/****** Object:  Index [IX_AspNetRoleClaims_RoleId]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP INDEX IF EXISTS [IX_AspNetRoleClaims_RoleId] ON [dbo].[AspNetRoleClaims]
+GO
+/****** Object:  Table [mst].[CarType]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP TABLE IF EXISTS [mst].[CarType]
+GO
+/****** Object:  Table [dbo].[AspNetUserTokens]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP TABLE IF EXISTS [dbo].[AspNetUserTokens]
+GO
+/****** Object:  Table [dbo].[AspNetUsers]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP TABLE IF EXISTS [dbo].[AspNetUsers]
+GO
+/****** Object:  Table [dbo].[AspNetUserRoles]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP TABLE IF EXISTS [dbo].[AspNetUserRoles]
+GO
+/****** Object:  Table [dbo].[AspNetUserLogins]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP TABLE IF EXISTS [dbo].[AspNetUserLogins]
+GO
+/****** Object:  Table [dbo].[AspNetUserClaims]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP TABLE IF EXISTS [dbo].[AspNetUserClaims]
+GO
+/****** Object:  Table [dbo].[AspNetRoles]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP TABLE IF EXISTS [dbo].[AspNetRoles]
+GO
+/****** Object:  Table [dbo].[AspNetRoleClaims]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP TABLE IF EXISTS [dbo].[AspNetRoleClaims]
+GO
+/****** Object:  Table [dbo].[__EFMigrationsHistory]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP TABLE IF EXISTS [dbo].[__EFMigrationsHistory]
+GO
+/****** Object:  Table [bir].[UserMaster]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP TABLE IF EXISTS [bir].[UserMaster]
+GO
+/****** Object:  Table [bir].[TransactionMaster]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP TABLE IF EXISTS [bir].[TransactionMaster]
+GO
+/****** Object:  Table [bir].[FTPService]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP TABLE IF EXISTS [bir].[FTPService]
+GO
+/****** Object:  Table [bir].[CompanyMaster]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP TABLE IF EXISTS [bir].[CompanyMaster]
+GO
+/****** Object:  Table [bir].[CarMaster]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP TABLE IF EXISTS [bir].[CarMaster]
+GO
+/****** Object:  Schema [mst]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP SCHEMA IF EXISTS [mst]
+GO
+/****** Object:  Schema [bir]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP SCHEMA IF EXISTS [bir]
+GO
+USE [master]
+GO
+/****** Object:  Database [db_ab9e0b_birdb]    Script Date: 7/20/2025 8:08:42 PM ******/
+DROP DATABASE IF EXISTS [db_ab9e0b_birdb]
+GO
+/****** Object:  Database [db_ab9e0b_birdb]    Script Date: 7/20/2025 8:08:42 PM ******/
+CREATE DATABASE [db_ab9e0b_birdb]
+ CONTAINMENT = NONE
+ ON  PRIMARY 
+( NAME = N'db_ab9e0b_birdb_Data', FILENAME = N'H:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\db_ab9e0b_birdb_DATA.mdf' , SIZE = 8192KB , MAXSIZE = 1024000KB , FILEGROWTH = 10%)
+ LOG ON 
+( NAME = N'db_ab9e0b_birdb_Log', FILENAME = N'H:\Program Files\Microsoft SQL Server\MSSQL16.MSSQLSERVER\MSSQL\DATA\db_ab9e0b_birdb_Log.LDF' , SIZE = 3072KB , MAXSIZE = 2048GB , FILEGROWTH = 10%)
+ WITH CATALOG_COLLATION = DATABASE_DEFAULT, LEDGER = OFF
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET COMPATIBILITY_LEVEL = 160
+GO
+IF (1 = FULLTEXTSERVICEPROPERTY('IsFullTextInstalled'))
+begin
+EXEC [db_ab9e0b_birdb].[dbo].[sp_fulltext_database] @action = 'enable'
+end
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET ANSI_NULL_DEFAULT OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET ANSI_NULLS OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET ANSI_PADDING OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET ANSI_WARNINGS OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET ARITHABORT OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET AUTO_CLOSE OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET AUTO_SHRINK OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET AUTO_UPDATE_STATISTICS ON 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET CURSOR_CLOSE_ON_COMMIT OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET CURSOR_DEFAULT  GLOBAL 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET CONCAT_NULL_YIELDS_NULL OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET NUMERIC_ROUNDABORT OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET QUOTED_IDENTIFIER OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET RECURSIVE_TRIGGERS OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET  ENABLE_BROKER 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET AUTO_UPDATE_STATISTICS_ASYNC OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET DATE_CORRELATION_OPTIMIZATION OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET TRUSTWORTHY OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET ALLOW_SNAPSHOT_ISOLATION OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET PARAMETERIZATION SIMPLE 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET READ_COMMITTED_SNAPSHOT OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET HONOR_BROKER_PRIORITY OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET RECOVERY SIMPLE 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET  MULTI_USER 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET PAGE_VERIFY CHECKSUM  
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET DB_CHAINING OFF 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET FILESTREAM( NON_TRANSACTED_ACCESS = OFF ) 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET TARGET_RECOVERY_TIME = 60 SECONDS 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET DELAYED_DURABILITY = DISABLED 
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET ACCELERATED_DATABASE_RECOVERY = OFF  
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET QUERY_STORE = ON
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET QUERY_STORE (OPERATION_MODE = READ_WRITE, CLEANUP_POLICY = (STALE_QUERY_THRESHOLD_DAYS = 30), DATA_FLUSH_INTERVAL_SECONDS = 900, INTERVAL_LENGTH_MINUTES = 60, MAX_STORAGE_SIZE_MB = 1000, QUERY_CAPTURE_MODE = AUTO, SIZE_BASED_CLEANUP_MODE = AUTO, MAX_PLANS_PER_QUERY = 200, WAIT_STATS_CAPTURE_MODE = ON)
+GO
+USE [db_ab9e0b_birdb]
+GO
+/****** Object:  Schema [bir]    Script Date: 7/20/2025 8:08:42 PM ******/
+CREATE SCHEMA [bir]
+GO
+/****** Object:  Schema [mst]    Script Date: 7/20/2025 8:08:42 PM ******/
+CREATE SCHEMA [mst]
+GO
+/****** Object:  Table [bir].[CarMaster]    Script Date: 7/20/2025 8:08:42 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [bir].[CarMaster](
+	[CarMasterId] [int] IDENTITY(1,1) NOT NULL,
+	[CompanyMasterId] [int] NOT NULL,
+	[IsActive] [bit] NOT NULL,
+	[CarName] [nvarchar](10) NOT NULL,
+	[DateBeginRecording] [datetime] NULL,
+	[DateEndRecording] [datetime] NULL,
+	[IsSelected] [bit] NOT NULL,
+	[CarTypeId] [int] NULL,
+	[IsWatchList] [bit] NOT NULL,
+	[IsAddNew] [bit] NOT NULL,
+	[OwnershipType] [int] NOT NULL,
+	[ContactId] [int] NULL,
+	[CarStatus] [nvarchar](max) NOT NULL,
+	[LastProduct] [nvarchar](max) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[CarMasterId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [bir].[CompanyMaster]    Script Date: 7/20/2025 8:08:42 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [bir].[CompanyMaster](
+	[CompanyMasterId] [int] IDENTITY(79284,1) NOT NULL,
+	[IsActive] [bit] NULL,
+	[CompanyName] [varchar](255) NULL,
+	[LegalName] [varchar](255) NULL,
+	[Website] [varchar](255) NULL,
+	[Address1] [varchar](255) NULL,
+	[Address2] [varchar](255) NULL,
+	[City] [varchar](100) NULL,
+	[State] [varchar](50) NULL,
+	[ZipCode] [varchar](20) NULL,
+	[ContactName] [varchar](255) NULL,
+	[Telephone] [varchar](20) NULL,
+	[Fax] [varchar](20) NULL,
+	[Email] [varchar](255) NULL,
+	[ContractExpireDate] [datetime2](7) NULL,
+	[BillingStartDate] [datetime2](7) NULL,
+	[BillingPeriodType] [int] NULL,
+	[LastPaidDate] [datetime2](7) NULL,
+	[DateCreated] [datetime2](7) NULL,
+	[DateUpdated] [datetime2](7) NULL,
+	[IsSelected] [bit] NOT NULL,
+ CONSTRAINT [PK_Company] PRIMARY KEY CLUSTERED 
+(
+	[CompanyMasterId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [bir].[FTPService]    Script Date: 7/20/2025 8:08:42 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [bir].[FTPService](
+	[FTPServiceID] [int] IDENTITY(0,1) NOT NULL,
+	[Status] [bit] NOT NULL
+) ON [PRIMARY]
+GO
+/****** Object:  Table [bir].[TransactionMaster]    Script Date: 7/20/2025 8:08:42 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [bir].[TransactionMaster](
+	[TransactionMasterId] [int] IDENTITY(1,1) NOT NULL,
+	[CompanyMasterId] [int] NOT NULL,
+	[CarMasterId] [int] NOT NULL,
+	[CarName] [varchar](10) NULL,
+	[DateOfImport] [datetime] NULL,
+	[SightingDate] [varchar](6) NULL,
+	[SightingTime] [varchar](4) NULL,
+	[SightingCode] [varchar](8) NULL,
+	[SightingCity] [varchar](50) NOT NULL,
+	[SightingState] [varchar](2) NOT NULL,
+	[LoadEmpty] [varchar](1) NOT NULL,
+	[Junction] [varchar](50) NOT NULL,
+	[SendDate] [varchar](6) NULL,
+	[SendTime] [varchar](4) NULL,
+	[Road] [varchar](50) NOT NULL,
+	[DestinationCity] [varchar](50) NOT NULL,
+	[DestinationState] [varchar](2) NOT NULL,
+	[ZipCode] [varchar](20) NOT NULL,
+	[Src] [varchar](6) NOT NULL,
+	[Flg] [varchar](6) NOT NULL,
+	[FlatCarInit] [varchar](4) NOT NULL,
+	[FlatCarNumber] [varchar](6) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[TransactionMasterId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [bir].[UserMaster]    Script Date: 7/20/2025 8:08:42 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [bir].[UserMaster](
+	[UserMasterId] [int] IDENTITY(1,1) NOT NULL,
+	[CompanyMasterId] [int] NOT NULL,
+	[AspNetUserID] [nvarchar](450) NOT NULL,
+	[UserName] [nvarchar](256) NOT NULL,
+	[IsActive] [bit] NOT NULL,
+	[DateCreated] [datetime2](7) NOT NULL,
+	[DateUpdated] [datetime2](7) NOT NULL,
+	[IsSelected] [bit] NOT NULL,
+	[AccountType] [int] NOT NULL,
+	[CompanyName] [nchar](250) NULL,
+ CONSTRAINT [PK_UserId] PRIMARY KEY CLUSTERED 
+(
+	[UserMasterId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[__EFMigrationsHistory]    Script Date: 7/20/2025 8:08:42 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[__EFMigrationsHistory](
+	[MigrationId] [nvarchar](150) NOT NULL,
+	[ProductVersion] [nvarchar](32) NOT NULL,
+ CONSTRAINT [PK___EFMigrationsHistory] PRIMARY KEY CLUSTERED 
+(
+	[MigrationId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[AspNetRoleClaims]    Script Date: 7/20/2025 8:08:42 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AspNetRoleClaims](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[RoleId] [nvarchar](450) NOT NULL,
+	[ClaimType] [nvarchar](max) NULL,
+	[ClaimValue] [nvarchar](max) NULL,
+ CONSTRAINT [PK_AspNetRoleClaims] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[AspNetRoles]    Script Date: 7/20/2025 8:08:42 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AspNetRoles](
+	[Id] [nvarchar](450) NOT NULL,
+	[Name] [nvarchar](256) NULL,
+	[NormalizedName] [nvarchar](256) NULL,
+	[ConcurrencyStamp] [nvarchar](max) NULL,
+ CONSTRAINT [PK_AspNetRoles] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[AspNetUserClaims]    Script Date: 7/20/2025 8:08:42 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AspNetUserClaims](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[UserId] [nvarchar](450) NOT NULL,
+	[ClaimType] [nvarchar](max) NULL,
+	[ClaimValue] [nvarchar](max) NULL,
+ CONSTRAINT [PK_AspNetUserClaims] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[AspNetUserLogins]    Script Date: 7/20/2025 8:08:42 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AspNetUserLogins](
+	[LoginProvider] [nvarchar](450) NOT NULL,
+	[ProviderKey] [nvarchar](450) NOT NULL,
+	[ProviderDisplayName] [nvarchar](max) NULL,
+	[UserId] [nvarchar](450) NOT NULL,
+ CONSTRAINT [PK_AspNetUserLogins] PRIMARY KEY CLUSTERED 
+(
+	[LoginProvider] ASC,
+	[ProviderKey] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[AspNetUserRoles]    Script Date: 7/20/2025 8:08:42 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AspNetUserRoles](
+	[UserId] [nvarchar](450) NOT NULL,
+	[RoleId] [nvarchar](450) NOT NULL,
+ CONSTRAINT [PK_AspNetUserRoles] PRIMARY KEY CLUSTERED 
+(
+	[UserId] ASC,
+	[RoleId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[AspNetUsers]    Script Date: 7/20/2025 8:08:42 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AspNetUsers](
+	[Id] [nvarchar](450) NOT NULL,
+	[UserName] [nvarchar](256) NULL,
+	[NormalizedUserName] [nvarchar](256) NULL,
+	[Email] [nvarchar](256) NULL,
+	[NormalizedEmail] [nvarchar](256) NULL,
+	[EmailConfirmed] [bit] NOT NULL,
+	[PasswordHash] [nvarchar](max) NULL,
+	[SecurityStamp] [nvarchar](max) NULL,
+	[ConcurrencyStamp] [nvarchar](max) NULL,
+	[PhoneNumber] [nvarchar](max) NULL,
+	[PhoneNumberConfirmed] [bit] NOT NULL,
+	[TwoFactorEnabled] [bit] NOT NULL,
+	[LockoutEnd] [datetimeoffset](7) NULL,
+	[LockoutEnabled] [bit] NOT NULL,
+	[AccessFailedCount] [int] NOT NULL,
+ CONSTRAINT [PK_AspNetUsers] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[AspNetUserTokens]    Script Date: 7/20/2025 8:08:43 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AspNetUserTokens](
+	[UserId] [nvarchar](450) NOT NULL,
+	[LoginProvider] [nvarchar](450) NOT NULL,
+	[Name] [nvarchar](450) NOT NULL,
+	[Value] [nvarchar](max) NULL,
+ CONSTRAINT [PK_AspNetUserTokens] PRIMARY KEY CLUSTERED 
+(
+	[UserId] ASC,
+	[LoginProvider] ASC,
+	[Name] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [mst].[CarType]    Script Date: 7/20/2025 8:08:43 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [mst].[CarType](
+	[CarTypeId] [int] IDENTITY(1,1) NOT NULL,
+	[CarTypeDescription] [nvarchar](100) NOT NULL,
+PRIMARY KEY CLUSTERED 
+(
+	[CarTypeId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+SET IDENTITY_INSERT [bir].[CarMaster] ON 
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (2, 79284, 0, N'Ca 4', CAST(N'2025-07-23T00:00:00.000' AS DateTime), CAST(N'2025-10-31T00:00:00.000' AS DateTime), 0, 7, 0, 1, 1, 0, N'555555555555555555', N'ddddddddddddddddddddddd')
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (3, 79284, 0, N'Car 2', CAST(N'2025-07-17T19:02:19.053' AS DateTime), CAST(N'2025-07-17T19:02:19.053' AS DateTime), 0, 0, 0, 0, 0, 0, N'', N'')
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (4, 79284, 1, N'Gatx1234', CAST(N'2025-07-17T19:11:58.677' AS DateTime), CAST(N'2025-07-17T19:11:58.677' AS DateTime), 0, 0, 0, 0, 0, 0, N'', N'')
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (5, 79284, 1, N'Gatx12345', CAST(N'2025-07-17T19:13:48.000' AS DateTime), CAST(N'2025-07-17T19:13:48.000' AS DateTime), 0, 0, 1, 0, 0, 0, N'', N'')
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (6, 79285, 1, N'Gatx1236', CAST(N'2025-07-17T19:22:06.540' AS DateTime), CAST(N'2025-07-17T19:22:06.540' AS DateTime), 0, 0, 0, 0, 0, 0, N'', N'')
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (7, 79285, 1, N'Gatx1237', CAST(N'2025-07-17T19:26:02.400' AS DateTime), CAST(N'2025-07-17T19:26:02.400' AS DateTime), 0, 0, 0, 0, 0, 0, N'', N'')
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (8, 79285, 0, N'Gatx1238', CAST(N'2025-07-17T19:27:56.997' AS DateTime), CAST(N'2025-07-17T19:27:56.997' AS DateTime), 0, 0, 0, 0, 0, 0, N'', N'')
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (9, 79286, 0, N'Gatx1239', CAST(N'2025-07-17T19:35:48.303' AS DateTime), CAST(N'2025-07-17T19:35:48.303' AS DateTime), 0, 0, 0, 0, 0, 0, N'', N'')
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (10, 79286, 1, N'Gatx1210', CAST(N'2025-07-17T19:40:16.147' AS DateTime), CAST(N'2025-07-17T19:40:16.147' AS DateTime), 0, 0, 0, 0, 0, 0, N'', N'')
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (11, 79286, 0, N'Gatx1211', CAST(N'2025-07-17T19:41:14.997' AS DateTime), CAST(N'2025-07-17T19:41:14.997' AS DateTime), 0, 0, 0, 0, 0, 0, N'', N'')
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (12, 79287, 0, N'Gatx1211', CAST(N'2025-07-17T19:41:20.667' AS DateTime), CAST(N'2025-07-17T19:41:20.667' AS DateTime), 0, 0, 0, 0, 0, 0, N'', N'')
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (13, 79287, 0, N'Gatx1213', CAST(N'2025-08-01T00:00:00.000' AS DateTime), CAST(N'2025-07-14T00:00:00.000' AS DateTime), 0, 0, 0, 0, 0, 0, N'', N'')
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (14, 79287, 0, N'Gatx1222', CAST(N'2025-07-23T00:00:00.000' AS DateTime), CAST(N'2025-07-31T00:00:00.000' AS DateTime), 0, 0, 0, 0, 0, 0, N'', N'')
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (15, 79287, 0, N'Gatx12333', CAST(N'2025-07-25T00:00:00.000' AS DateTime), CAST(N'2025-07-30T00:00:00.000' AS DateTime), 0, 0, 0, 0, 0, 0, N'', N'')
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (16, 79284, 0, N'Gatx1244', CAST(N'2025-07-17T20:10:13.623' AS DateTime), CAST(N'2025-07-17T20:10:13.623' AS DateTime), 0, 0, 0, 0, 0, 0, N'', N'')
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (17, 79284, 0, N'Gatx1266', CAST(N'2025-07-17T20:17:57.810' AS DateTime), CAST(N'2025-07-17T20:17:57.810' AS DateTime), 0, 0, 0, 0, 0, 0, N'', N'')
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (18, 79284, 0, N'Gatx1235', CAST(N'2025-07-17T20:19:07.883' AS DateTime), CAST(N'2025-07-17T20:19:07.883' AS DateTime), 0, 0, 0, 0, 0, 0, N'', N'')
+GO
+INSERT [bir].[CarMaster] ([CarMasterId], [CompanyMasterId], [IsActive], [CarName], [DateBeginRecording], [DateEndRecording], [IsSelected], [CarTypeId], [IsWatchList], [IsAddNew], [OwnershipType], [ContactId], [CarStatus], [LastProduct]) VALUES (19, 0, 0, N'Gatx1246', CAST(N'2025-07-25T00:00:00.000' AS DateTime), CAST(N'2025-07-22T00:00:00.000' AS DateTime), 0, 0, 0, 0, 0, 0, N'', N'')
+GO
+SET IDENTITY_INSERT [bir].[CarMaster] OFF
+GO
+SET IDENTITY_INSERT [bir].[CompanyMaster] ON 
+GO
+INSERT [bir].[CompanyMaster] ([CompanyMasterId], [IsActive], [CompanyName], [LegalName], [Website], [Address1], [Address2], [City], [State], [ZipCode], [ContactName], [Telephone], [Fax], [Email], [ContractExpireDate], [BillingStartDate], [BillingPeriodType], [LastPaidDate], [DateCreated], [DateUpdated], [IsSelected]) VALUES (79284, 1, N'BIG Iron Master', N'LegalName', N'WebSite', N'Address1', N'Address2', N'City', N'NJ', N'07044', N'ContactName', N'Telephone', N'Fax', N'Email', CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), 0, CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), CAST(N'2025-06-26T05:07:13.1488790' AS DateTime2), CAST(N'2025-06-26T05:07:13.1488790' AS DateTime2), 0)
+GO
+INSERT [bir].[CompanyMaster] ([CompanyMasterId], [IsActive], [CompanyName], [LegalName], [Website], [Address1], [Address2], [City], [State], [ZipCode], [ContactName], [Telephone], [Fax], [Email], [ContractExpireDate], [BillingStartDate], [BillingPeriodType], [LastPaidDate], [DateCreated], [DateUpdated], [IsSelected]) VALUES (79285, 1, N'Company 1', N'LegalName', N'WebSite', N'Address1', N'Address2', N'City', N'NJ', N'07044', N'ContactName', N'Telephone', N'Fax', N'Email', CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), 1, CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), CAST(N'2025-06-26T05:07:13.1488790' AS DateTime2), CAST(N'2025-06-26T05:07:13.1488790' AS DateTime2), 0)
+GO
+INSERT [bir].[CompanyMaster] ([CompanyMasterId], [IsActive], [CompanyName], [LegalName], [Website], [Address1], [Address2], [City], [State], [ZipCode], [ContactName], [Telephone], [Fax], [Email], [ContractExpireDate], [BillingStartDate], [BillingPeriodType], [LastPaidDate], [DateCreated], [DateUpdated], [IsSelected]) VALUES (79286, 1, N'Company 2 ', N'LegalName', N'WebSite', N'Address1', N'Address2', N'City', N'FL', N'33434', N'ContactName', N'Telephone', N'Fax', N'Email', CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), 2, CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), CAST(N'2025-06-26T05:07:46.6645905' AS DateTime2), CAST(N'2025-06-26T05:07:46.6645905' AS DateTime2), 0)
+GO
+INSERT [bir].[CompanyMaster] ([CompanyMasterId], [IsActive], [CompanyName], [LegalName], [Website], [Address1], [Address2], [City], [State], [ZipCode], [ContactName], [Telephone], [Fax], [Email], [ContractExpireDate], [BillingStartDate], [BillingPeriodType], [LastPaidDate], [DateCreated], [DateUpdated], [IsSelected]) VALUES (79287, 1, N'Cheese 5', N'LegalName hhhhhhhhhhhhh', N'WebSite', N'', N'', N'', N'', N'', N'', N'', N'', N'', CAST(N'2025-07-16T00:00:00.0000000' AS DateTime2), NULL, 2, NULL, CAST(N'2025-07-10T08:16:25.6668015' AS DateTime2), CAST(N'2025-07-10T14:42:40.7749149' AS DateTime2), 0)
+GO
+SET IDENTITY_INSERT [bir].[CompanyMaster] OFF
+GO
+SET IDENTITY_INSERT [bir].[FTPService] ON 
+GO
+INSERT [bir].[FTPService] ([FTPServiceID], [Status]) VALUES (0, 0)
+GO
+SET IDENTITY_INSERT [bir].[FTPService] OFF
+GO
+SET IDENTITY_INSERT [bir].[TransactionMaster] ON 
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (1, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.167' AS DateTime), N'250718', N'800', N'DP', N'LINDEN NJ', N'NJ', N'L', N'NS', N'250718', N'815', N'NS', N'PHILADELPHIA', N'PA', N'19104', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (2, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.207' AS DateTime), N'250718', N'1200', N'AR', N'PHILADELPHIA', N'PA', N'L', N'NS', N'250718', N'1215', N'NS', N'PHILADELPHIA', N'PA', N'19104', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (3, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.243' AS DateTime), N'250718', N'1400', N'DP', N'PHILADELPHIA', N'PA', N'L', N'NS', N'250718', N'1415', N'NS', N'PITTSBURGH', N'PA', N'15222', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (4, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.280' AS DateTime), N'250719', N'900', N'AR', N'PITTSBURGH', N'PA', N'L', N'NS', N'250719', N'915', N'NS', N'PITTSBURGH', N'PA', N'15222', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (5, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.317' AS DateTime), N'250719', N'1100', N'DP', N'PITTSBURGH', N'PA', N'L', N'NS', N'250719', N'1115', N'NS', N'COLUMBUS', N'OH', N'43215', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (6, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.353' AS DateTime), N'250719', N'1700', N'AR', N'COLUMBUS', N'OH', N'L', N'CSX', N'250719', N'1715', N'CSX', N'COLUMBUS', N'OH', N'43215', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (7, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.387' AS DateTime), N'250719', N'1900', N'DP', N'COLUMBUS', N'OH', N'L', N'CSX', N'250719', N'1915', N'CSX', N'INDIANAPOLIS', N'IN', N'46204', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (8, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.427' AS DateTime), N'250720', N'800', N'AR', N'INDIANAPOLIS', N'IN', N'L', N'CSX', N'250720', N'815', N'CSX', N'INDIANAPOLIS', N'IN', N'46204', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (9, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.463' AS DateTime), N'250720', N'1000', N'DP', N'INDIANAPOLIS', N'IN', N'L', N'CSX', N'250720', N'1015', N'CSX', N'ST LOUIS', N'MO', N'63101', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (10, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.503' AS DateTime), N'250720', N'1900', N'AR', N'ST LOUIS', N'MO', N'L', N'UP', N'250720', N'1915', N'UP', N'ST LOUIS', N'MO', N'63101', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (11, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.537' AS DateTime), N'250721', N'700', N'DP', N'ST LOUIS', N'MO', N'L', N'UP', N'250721', N'715', N'UP', N'PADUCAH', N'KY', N'42001', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (12, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.573' AS DateTime), N'250721', N'1500', N'AR', N'PADUCAH', N'KY', N'L', N'UP', N'250721', N'1515', N'UP', N'PADUCAH', N'KY', N'42001', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (13, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.613' AS DateTime), N'250722', N'800', N'DP', N'PADUCAH', N'KY', N'E', N'UP', N'250722', N'815', N'UP', N'ST LOUIS', N'MO', N'63101', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (14, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.650' AS DateTime), N'250722', N'1500', N'AR', N'ST LOUIS', N'MO', N'E', N'UP', N'250722', N'1515', N'UP', N'ST LOUIS', N'MO', N'63101', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (15, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.683' AS DateTime), N'250722', N'1700', N'DP', N'ST LOUIS', N'MO', N'E', N'CSX', N'250722', N'1715', N'CSX', N'INDIANAPOLIS', N'IN', N'46204', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (16, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.717' AS DateTime), N'250723', N'800', N'AR', N'INDIANAPOLIS', N'IN', N'E', N'CSX', N'250723', N'815', N'CSX', N'INDIANAPOLIS', N'IN', N'46204', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (17, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.753' AS DateTime), N'250723', N'1000', N'DP', N'INDIANAPOLIS', N'IN', N'E', N'CSX', N'250723', N'1015', N'CSX', N'COLUMBUS', N'OH', N'43215', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (18, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.783' AS DateTime), N'250723', N'1700', N'AR', N'COLUMBUS', N'OH', N'E', N'CSX', N'250723', N'1715', N'CSX', N'COLUMBUS', N'OH', N'43215', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (19, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.820' AS DateTime), N'250723', N'1900', N'DP', N'COLUMBUS', N'OH', N'E', N'NS', N'250723', N'1915', N'NS', N'PITTSBURGH', N'PA', N'15222', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (20, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.850' AS DateTime), N'250724', N'800', N'AR', N'PITTSBURGH', N'PA', N'E', N'NS', N'250724', N'815', N'NS', N'PITTSBURGH', N'PA', N'15222', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (21, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.887' AS DateTime), N'250724', N'1000', N'DP', N'PITTSBURGH', N'PA', N'E', N'NS', N'250724', N'1015', N'NS', N'PHILADELPHIA', N'PA', N'19104', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (22, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.923' AS DateTime), N'250724', N'1700', N'AR', N'PHILADELPHIA', N'PA', N'E', N'NS', N'250724', N'1715', N'NS', N'PHILADELPHIA', N'PA', N'19104', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (23, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.957' AS DateTime), N'250724', N'1900', N'DP', N'PHILADELPHIA', N'PA', N'E', N'NS', N'250724', N'1915', N'NS', N'LINDEN NJ', N'NJ', N'7036', N'S', N'N', N'GATX', N'12345')
+GO
+INSERT [bir].[TransactionMaster] ([TransactionMasterId], [CompanyMasterId], [CarMasterId], [CarName], [DateOfImport], [SightingDate], [SightingTime], [SightingCode], [SightingCity], [SightingState], [LoadEmpty], [Junction], [SendDate], [SendTime], [Road], [DestinationCity], [DestinationState], [ZipCode], [Src], [Flg], [FlatCarInit], [FlatCarNumber]) VALUES (24, 79284, 5, N'Gatx12345', CAST(N'2025-07-20T08:41:03.990' AS DateTime), N'250725', N'800', N'AR', N'LINDEN NJ', N'NJ', N'E', N'NS', N'250725', N'815', N'NS', N'LINDEN NJ', N'NJ', N'7036', N'S', N'N', N'GATX', N'12345')
+GO
+SET IDENTITY_INSERT [bir].[TransactionMaster] OFF
+GO
+SET IDENTITY_INSERT [bir].[UserMaster] ON 
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType], [CompanyName]) VALUES (1, 79284, N'ggggg', N'Master@BigIronRail.com', 1, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 0, 3, NULL)
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType], [CompanyName]) VALUES (2, 79284, N'ggggg', N'bbillybahr@aol.com', 1, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 1, 2, NULL)
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType], [CompanyName]) VALUES (3, 79285, N'ggggg', N'1sandraneto@gmail.com', 0, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 1, 1, NULL)
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType], [CompanyName]) VALUES (4, 79286, N'ggggg', N'DTrump@BigIronRail.com', 1, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 1, 1, NULL)
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType], [CompanyName]) VALUES (5, 79286, N'ggggg', N'JDVance@BigIronRail.com', 0, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 1, 2, NULL)
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType], [CompanyName]) VALUES (6, 79287, N'4dc4e5fe-ff76-40fc-ba3b-d4798eb14fe7', N'5_name@example.com', 0, CAST(N'2025-07-10T08:16:25.7434781' AS DateTime2), CAST(N'2025-07-10T08:16:25.7434783' AS DateTime2), 0, 1, NULL)
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType], [CompanyName]) VALUES (7, 79284, N'979b67a8-ee42-4a8b-b1f0-963be9f0a10c', N'bbillybahrggg@aol.com', 1, CAST(N'2025-07-14T10:19:55.0109589' AS DateTime2), CAST(N'2025-07-14T10:19:55.0109591' AS DateTime2), 0, 2, NULL)
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType], [CompanyName]) VALUES (8, 79284, N'0be5395f-7876-4718-a39a-9bdc1902d717', N'bbillybahrgggg@aol.com', 1, CAST(N'2025-07-17T18:30:04.4618298' AS DateTime2), CAST(N'2025-07-17T18:30:04.4618299' AS DateTime2), 0, 2, NULL)
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType], [CompanyName]) VALUES (9, 79284, N'3ff074e7-d4e8-46e9-b3a2-9d8e6cf4786f', N'bbillybahrjjjjjjjjj@aol.com', 1, CAST(N'2025-07-18T08:17:24.7268610' AS DateTime2), CAST(N'2025-07-18T08:17:24.7268611' AS DateTime2), 0, 2, NULL)
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType], [CompanyName]) VALUES (10, 79284, N'd761beb5-55ac-453a-bec0-c4a8512f9b33', N'bbillybgggggggggahr@aol.com', 1, CAST(N'2025-07-18T08:20:35.6856793' AS DateTime2), CAST(N'2025-07-18T08:20:35.6856795' AS DateTime2), 0, 2, NULL)
+GO
+SET IDENTITY_INSERT [bir].[UserMaster] OFF
+GO
+INSERT [dbo].[__EFMigrationsHistory] ([MigrationId], [ProductVersion]) VALUES (N'00000000000000_CreateIdentitySchema', N'8.0.17')
+GO
+INSERT [dbo].[AspNetUsers] ([Id], [UserName], [NormalizedUserName], [Email], [NormalizedEmail], [EmailConfirmed], [PasswordHash], [SecurityStamp], [ConcurrencyStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEnd], [LockoutEnabled], [AccessFailedCount]) VALUES (N'0be5395f-7876-4718-a39a-9bdc1902d717', N'bbillybahrgggg@aol.com', N'BBILLYBAHRGGGG@AOL.COM', N'bbillybahrgggg@aol.com', N'BBILLYBAHRGGGG@AOL.COM', 1, N'AQAAAAIAAYagAAAAEKKia0zjkKlTJwICpCPv06vbKy+95gBpojqM3LSjuRisjHCVfpWEvUZhnWkDkWUigA==', N'RVTTWW6XQ2ZH66QCZLVEN2VLVRZPFEEI', N'07d5af12-091e-4d89-9506-8ed177be3679', NULL, 0, 0, NULL, 1, 0)
+GO
+INSERT [dbo].[AspNetUsers] ([Id], [UserName], [NormalizedUserName], [Email], [NormalizedEmail], [EmailConfirmed], [PasswordHash], [SecurityStamp], [ConcurrencyStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEnd], [LockoutEnabled], [AccessFailedCount]) VALUES (N'3ff074e7-d4e8-46e9-b3a2-9d8e6cf4786f', N'bbillybahrjjjjjjjjj@aol.com', N'BBILLYBAHRJJJJJJJJJ@AOL.COM', N'bbillybahrjjjjjjjjj@aol.com', N'BBILLYBAHRJJJJJJJJJ@AOL.COM', 1, N'AQAAAAIAAYagAAAAELePqx3kcBAs13pl4HrWKbeHp9JZynSNPLHHxkp7zHSeYh7fU6MfrSyEO8CDfG4CHg==', N'2DZCGJM6FKVDGYBLOOW3VIRTCGTSDRLC', N'd04a307b-41a8-4f9d-9cc8-55eed149c206', NULL, 0, 0, NULL, 1, 0)
+GO
+INSERT [dbo].[AspNetUsers] ([Id], [UserName], [NormalizedUserName], [Email], [NormalizedEmail], [EmailConfirmed], [PasswordHash], [SecurityStamp], [ConcurrencyStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEnd], [LockoutEnabled], [AccessFailedCount]) VALUES (N'4dc4e5fe-ff76-40fc-ba3b-d4798eb14fe7', N'5_name@example.com', N'5_NAME@EXAMPLE.COM', N'5_name@example.com', N'5_NAME@EXAMPLE.COM', 1, N'AQAAAAIAAYagAAAAEGDWk7zWZCLyESianVc/bJFaFUBDvRKGNxr7x3JAd6+9dB7hSTTxEvylEYITr5HAZQ==', N'PYLTUWFYJGBLK6EOG2ZIHM52KPLJBSGM', N'5c945b5f-718e-4ec4-a766-4ba4eb27cce9', NULL, 0, 0, NULL, 1, 0)
+GO
+INSERT [dbo].[AspNetUsers] ([Id], [UserName], [NormalizedUserName], [Email], [NormalizedEmail], [EmailConfirmed], [PasswordHash], [SecurityStamp], [ConcurrencyStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEnd], [LockoutEnabled], [AccessFailedCount]) VALUES (N'6547f358-29c6-4321-bcc0-97fa5278391a', N'DTrump@BigIronRail.com', N'DTRUMP@BIGIRONRAIL.COM', N'DTrump@BigIronRail.com', N'DTRUMP@BIGIRONRAIL.COM', 1, N'AQAAAAIAAYagAAAAEBvDG7qjjmV3CekVXZKGwE2QODvzjEYqfUoT3L1OQL4LO+72nnUpLzO7/2HUo/JHFw==', N'67MAGHK23RTNDJQY5AUW4VAFQGWSVW2A', N'c4a31ce4-f107-41d8-989b-28501963038e', N'5618592643', 0, 0, NULL, 1, 0)
+GO
+INSERT [dbo].[AspNetUsers] ([Id], [UserName], [NormalizedUserName], [Email], [NormalizedEmail], [EmailConfirmed], [PasswordHash], [SecurityStamp], [ConcurrencyStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEnd], [LockoutEnabled], [AccessFailedCount]) VALUES (N'6b490748-0761-40eb-bdb2-c0cfe3881c17', N'1sandraneto@gmail.com', N'1SANDRANETO@GMAIL.COM', N'1sandraneto@gmail.com', N'1SANDRANETO@GMAIL.COM', 1, N'AQAAAAIAAYagAAAAEEE0tz9Ob0od4Fq25xqy8+fF0jq47AFP22KmLl/GCbTM9WS08O4AF9N2wQ/mxMGm/A==', N'WAQC6H2I3XRG37RYQXGYDMPOM7YOJ5PF', N'2323c67c-4110-4b51-b65f-e9965ff60c69', N'5618592643', 0, 0, NULL, 1, 0)
+GO
+INSERT [dbo].[AspNetUsers] ([Id], [UserName], [NormalizedUserName], [Email], [NormalizedEmail], [EmailConfirmed], [PasswordHash], [SecurityStamp], [ConcurrencyStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEnd], [LockoutEnabled], [AccessFailedCount]) VALUES (N'979b67a8-ee42-4a8b-b1f0-963be9f0a10c', N'bbillybahrggg@aol.com', N'BBILLYBAHRGGG@AOL.COM', N'bbillybahrggg@aol.com', N'BBILLYBAHRGGG@AOL.COM', 1, N'AQAAAAIAAYagAAAAEHKaWrnq5tSW3KamWiOVWG3JEiWLdrTJF1sO1p+5z7v9c6o7LG5ObMreKGUMXefqew==', N'V3BEQ7OLNR7JQ6WW2XZ3PZWH5IBZHTMV', N'ce717195-a00c-4625-9d5e-148e873585e9', NULL, 0, 0, NULL, 1, 0)
+GO
+INSERT [dbo].[AspNetUsers] ([Id], [UserName], [NormalizedUserName], [Email], [NormalizedEmail], [EmailConfirmed], [PasswordHash], [SecurityStamp], [ConcurrencyStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEnd], [LockoutEnabled], [AccessFailedCount]) VALUES (N'a644b449-9f85-4890-9cae-d35c4322997f', N'JDVance@BigIronRail.com', N'JDVANCE@BIGIRONRAIL.COM', N'JDVance@BigIronRail.com', N'JDVANCE@BIGIRONRAIL.COM', 1, N'AQAAAAIAAYagAAAAEDM0vi6S3nGLxZVHGFoPbrCBeeCGk3NJ3QF3eb8vhdgCpf6/w4xlIcpfjdRhihX6QA==', N'TQQQ63AR26EJUFWUX2QLVI4JVNVA4H3X', N'81fc1159-f274-482f-a306-a3951a4b8ea6', N'5618592643', 0, 0, NULL, 1, 0)
+GO
+INSERT [dbo].[AspNetUsers] ([Id], [UserName], [NormalizedUserName], [Email], [NormalizedEmail], [EmailConfirmed], [PasswordHash], [SecurityStamp], [ConcurrencyStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEnd], [LockoutEnabled], [AccessFailedCount]) VALUES (N'cb961666-0e46-4626-bbf5-95681774c06d', N'Master@BigIronRail.com', N'MASTER@BIGIRONRAIL.COM', N'Master@BigIronRail.com', N'MASTER@BIGIRONRAIL.COM', 1, N'AQAAAAIAAYagAAAAEHzCrbCK3ffx88gnTzFkMui73i9DGgBZ4VtYGCUP1R7E8z5CWbh506oW00Gwq/fGWg==', N'ZJUSQQYWBXDK4HVMA37SDTOY7VHYPQYW', N'461c1408-12ec-4c9b-8914-d7e0e548a0cf', N'5618592643', 0, 0, NULL, 1, 0)
+GO
+INSERT [dbo].[AspNetUsers] ([Id], [UserName], [NormalizedUserName], [Email], [NormalizedEmail], [EmailConfirmed], [PasswordHash], [SecurityStamp], [ConcurrencyStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEnd], [LockoutEnabled], [AccessFailedCount]) VALUES (N'd761beb5-55ac-453a-bec0-c4a8512f9b33', N'bbillybgggggggggahr@aol.com', N'BBILLYBGGGGGGGGGAHR@AOL.COM', N'bbillybgggggggggahr@aol.com', N'BBILLYBGGGGGGGGGAHR@AOL.COM', 1, N'AQAAAAIAAYagAAAAECm7gEOp6fwsdaAz8yWW3JAdXvU+IHfHMnGi42l7uA5mDAkfwx/DNpHwD2gOncuMSQ==', N'6ANSVRMM2FSXMFOQIJ54RRS6ZC4GJQYT', N'3f6ec0d5-ba2a-4efb-b9dc-03ed013cb50f', NULL, 0, 0, NULL, 1, 0)
+GO
+INSERT [dbo].[AspNetUsers] ([Id], [UserName], [NormalizedUserName], [Email], [NormalizedEmail], [EmailConfirmed], [PasswordHash], [SecurityStamp], [ConcurrencyStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEnd], [LockoutEnabled], [AccessFailedCount]) VALUES (N'fd78e2a9-83c8-4709-953d-dff174ed3406', N'bbillybahr@aol.com', N'BBILLYBAHR@AOL.COM', N'bbillybahr@aol.com', N'BBILLYBAHR@AOL.COM', 1, N'AQAAAAIAAYagAAAAEBvB6+GDZkJRp5iZrjrp6vqPd4ek3WSJCPF7QlgepFqxQ7jyqNIUQ4QdXEDIjaLOuA==', N'BYPMXOJ6I6VXGO6DWQDNBZGQYNW6VXNV', N'6ba14ce5-87b7-405e-8147-d75e9944c7c2', N'5618592643', 0, 0, NULL, 1, 0)
+GO
+SET IDENTITY_INSERT [mst].[CarType] ON 
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (1, N'Boxcar')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (2, N'Flatcar')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (3, N'Gondola')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (4, N'Covered Hopper')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (5, N'Open Hopper')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (6, N'Tank Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (7, N'Centerbeam Flatcar')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (8, N'Auto Rack')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (9, N'Well Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (10, N'Refrigerated Boxcar (Reefer)')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (11, N'Double-stack Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (12, N'Spine Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (13, N'Coil Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (14, N'Bulkhead Flatcar')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (15, N'Caboose')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (16, N'Slab Steel Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (17, N'Heavy Duty Flatcar')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (18, N'Log Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (19, N'Schnabel Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (20, N'Potash Hopper')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (21, N'Grain Hopper')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (22, N'Ethanol Tank Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (23, N'Molten Sulfur Tank Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (24, N'Cryogenic Tank Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (25, N'Acid Tank Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (26, N'Caustic Soda Tank Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (27, N'Pressure Differential Hopper')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (28, N'Ballast Hopper')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (29, N'Maintenance of Way Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (30, N'Dump Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (31, N'MOW Crane Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (32, N'Railcar Mover')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (33, N'Articulated Auto Carrier')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (34, N'Center Sill Tank Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (35, N'Specialty Chemical Tank Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (36, N'Container Flat Car')
+GO
+INSERT [mst].[CarType] ([CarTypeId], [CarTypeDescription]) VALUES (37, N'Piggyback Car (TOFC)')
+GO
+SET IDENTITY_INSERT [mst].[CarType] OFF
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [IX_AspNetRoleClaims_RoleId]    Script Date: 7/20/2025 8:08:43 PM ******/
+CREATE NONCLUSTERED INDEX [IX_AspNetRoleClaims_RoleId] ON [dbo].[AspNetRoleClaims]
+(
+	[RoleId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [RoleNameIndex]    Script Date: 7/20/2025 8:08:43 PM ******/
+CREATE UNIQUE NONCLUSTERED INDEX [RoleNameIndex] ON [dbo].[AspNetRoles]
+(
+	[NormalizedName] ASC
+)
+WHERE ([NormalizedName] IS NOT NULL)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [IX_AspNetUserClaims_UserId]    Script Date: 7/20/2025 8:08:43 PM ******/
+CREATE NONCLUSTERED INDEX [IX_AspNetUserClaims_UserId] ON [dbo].[AspNetUserClaims]
+(
+	[UserId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [IX_AspNetUserLogins_UserId]    Script Date: 7/20/2025 8:08:43 PM ******/
+CREATE NONCLUSTERED INDEX [IX_AspNetUserLogins_UserId] ON [dbo].[AspNetUserLogins]
+(
+	[UserId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [IX_AspNetUserRoles_RoleId]    Script Date: 7/20/2025 8:08:43 PM ******/
+CREATE NONCLUSTERED INDEX [IX_AspNetUserRoles_RoleId] ON [dbo].[AspNetUserRoles]
+(
+	[RoleId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [EmailIndex]    Script Date: 7/20/2025 8:08:43 PM ******/
+CREATE NONCLUSTERED INDEX [EmailIndex] ON [dbo].[AspNetUsers]
+(
+	[NormalizedEmail] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [UserNameIndex]    Script Date: 7/20/2025 8:08:43 PM ******/
+CREATE UNIQUE NONCLUSTERED INDEX [UserNameIndex] ON [dbo].[AspNetUsers]
+(
+	[NormalizedUserName] ASC
+)
+WHERE ([NormalizedUserName] IS NOT NULL)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+ALTER TABLE [bir].[CarMaster] ADD  DEFAULT ((0)) FOR [CompanyMasterId]
+GO
+ALTER TABLE [bir].[CarMaster] ADD  DEFAULT ((0)) FOR [IsActive]
+GO
+ALTER TABLE [bir].[CarMaster] ADD  DEFAULT ((0)) FOR [IsSelected]
+GO
+ALTER TABLE [bir].[CarMaster] ADD  DEFAULT ((0)) FOR [IsWatchList]
+GO
+ALTER TABLE [bir].[CarMaster] ADD  DEFAULT ((0)) FOR [IsAddNew]
+GO
+ALTER TABLE [bir].[CarMaster] ADD  DEFAULT ((0)) FOR [OwnershipType]
+GO
+ALTER TABLE [bir].[CarMaster] ADD  DEFAULT ('') FOR [CarStatus]
+GO
+ALTER TABLE [bir].[CarMaster] ADD  DEFAULT ('') FOR [LastProduct]
+GO
+ALTER TABLE [bir].[CompanyMaster] ADD  CONSTRAINT [DF_CompanyMaster_IsActive]  DEFAULT ((1)) FOR [IsActive]
+GO
+ALTER TABLE [bir].[CompanyMaster] ADD  CONSTRAINT [DF_CompanyMaster_ContractExpireDate]  DEFAULT (getdate()) FOR [ContractExpireDate]
+GO
+ALTER TABLE [bir].[CompanyMaster] ADD  CONSTRAINT [DF_CompanyMaster_BillingStartDate]  DEFAULT (dateadd(day,(30),getdate())) FOR [BillingStartDate]
+GO
+ALTER TABLE [bir].[CompanyMaster] ADD  CONSTRAINT [DF_CompanyMaster_LastPaidDate]  DEFAULT (getdate()) FOR [LastPaidDate]
+GO
+ALTER TABLE [bir].[CompanyMaster] ADD  CONSTRAINT [DF_CompanyMaster_DateCreated]  DEFAULT (sysdatetime()) FOR [DateCreated]
+GO
+ALTER TABLE [bir].[CompanyMaster] ADD  CONSTRAINT [DF_CompanyMaster_DateUpdated]  DEFAULT (sysdatetime()) FOR [DateUpdated]
+GO
+ALTER TABLE [bir].[FTPService] ADD  CONSTRAINT [DF_bir_FTPService_Status]  DEFAULT ((0)) FOR [Status]
+GO
+ALTER TABLE [bir].[TransactionMaster] ADD  DEFAULT (getdate()) FOR [DateOfImport]
+GO
+ALTER TABLE [bir].[TransactionMaster] ADD  DEFAULT ('') FOR [SightingCity]
+GO
+ALTER TABLE [bir].[TransactionMaster] ADD  DEFAULT ('') FOR [SightingState]
+GO
+ALTER TABLE [bir].[TransactionMaster] ADD  DEFAULT ('') FOR [LoadEmpty]
+GO
+ALTER TABLE [bir].[TransactionMaster] ADD  DEFAULT ('') FOR [Junction]
+GO
+ALTER TABLE [bir].[TransactionMaster] ADD  DEFAULT ('') FOR [Road]
+GO
+ALTER TABLE [bir].[TransactionMaster] ADD  DEFAULT ('') FOR [DestinationCity]
+GO
+ALTER TABLE [bir].[TransactionMaster] ADD  DEFAULT ('') FOR [DestinationState]
+GO
+ALTER TABLE [bir].[TransactionMaster] ADD  DEFAULT ('') FOR [ZipCode]
+GO
+ALTER TABLE [bir].[TransactionMaster] ADD  DEFAULT ('') FOR [Src]
+GO
+ALTER TABLE [bir].[TransactionMaster] ADD  DEFAULT ('') FOR [Flg]
+GO
+ALTER TABLE [bir].[TransactionMaster] ADD  DEFAULT ('') FOR [FlatCarInit]
+GO
+ALTER TABLE [bir].[TransactionMaster] ADD  DEFAULT ('') FOR [FlatCarNumber]
+GO
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_User_IsActive]  DEFAULT ((1)) FOR [IsActive]
+GO
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_User_DateCreated]  DEFAULT (getdate()) FOR [DateCreated]
+GO
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_User_DateUpdated]  DEFAULT (getdate()) FOR [DateUpdated]
+GO
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_UserMaster_IsSelected]  DEFAULT ((0)) FOR [IsSelected]
+GO
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_User_AccountType]  DEFAULT ((1)) FOR [AccountType]
+GO
+ALTER TABLE [dbo].[AspNetRoleClaims]  WITH CHECK ADD  CONSTRAINT [FK_AspNetRoleClaims_AspNetRoles_RoleId] FOREIGN KEY([RoleId])
+REFERENCES [dbo].[AspNetRoles] ([Id])
+ON DELETE CASCADE
+GO
+ALTER TABLE [dbo].[AspNetRoleClaims] CHECK CONSTRAINT [FK_AspNetRoleClaims_AspNetRoles_RoleId]
+GO
+ALTER TABLE [dbo].[AspNetUserClaims]  WITH CHECK ADD  CONSTRAINT [FK_AspNetUserClaims_AspNetUsers_UserId] FOREIGN KEY([UserId])
+REFERENCES [dbo].[AspNetUsers] ([Id])
+ON DELETE CASCADE
+GO
+ALTER TABLE [dbo].[AspNetUserClaims] CHECK CONSTRAINT [FK_AspNetUserClaims_AspNetUsers_UserId]
+GO
+ALTER TABLE [dbo].[AspNetUserLogins]  WITH CHECK ADD  CONSTRAINT [FK_AspNetUserLogins_AspNetUsers_UserId] FOREIGN KEY([UserId])
+REFERENCES [dbo].[AspNetUsers] ([Id])
+ON DELETE CASCADE
+GO
+ALTER TABLE [dbo].[AspNetUserLogins] CHECK CONSTRAINT [FK_AspNetUserLogins_AspNetUsers_UserId]
+GO
+ALTER TABLE [dbo].[AspNetUserRoles]  WITH CHECK ADD  CONSTRAINT [FK_AspNetUserRoles_AspNetRoles_RoleId] FOREIGN KEY([RoleId])
+REFERENCES [dbo].[AspNetRoles] ([Id])
+ON DELETE CASCADE
+GO
+ALTER TABLE [dbo].[AspNetUserRoles] CHECK CONSTRAINT [FK_AspNetUserRoles_AspNetRoles_RoleId]
+GO
+ALTER TABLE [dbo].[AspNetUserRoles]  WITH CHECK ADD  CONSTRAINT [FK_AspNetUserRoles_AspNetUsers_UserId] FOREIGN KEY([UserId])
+REFERENCES [dbo].[AspNetUsers] ([Id])
+ON DELETE CASCADE
+GO
+ALTER TABLE [dbo].[AspNetUserRoles] CHECK CONSTRAINT [FK_AspNetUserRoles_AspNetUsers_UserId]
+GO
+ALTER TABLE [dbo].[AspNetUserTokens]  WITH CHECK ADD  CONSTRAINT [FK_AspNetUserTokens_AspNetUsers_UserId] FOREIGN KEY([UserId])
+REFERENCES [dbo].[AspNetUsers] ([Id])
+ON DELETE CASCADE
+GO
+ALTER TABLE [dbo].[AspNetUserTokens] CHECK CONSTRAINT [FK_AspNetUserTokens_AspNetUsers_UserId]
+GO
+USE [master]
+GO
+ALTER DATABASE [db_ab9e0b_birdb] SET  READ_WRITE 
+GO

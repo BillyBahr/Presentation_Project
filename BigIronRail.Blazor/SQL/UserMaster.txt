@@ -1,0 +1,81 @@
+﻿ 
+
+-- Drop table, indexes, and constraints if they exist
+IF OBJECT_ID('bir.UserMaster', 'U') IS NOT NULL
+BEGIN
+    -- Drop any indexes (except primary key, which is dropped with the table)
+    DECLARE @indexName NVARCHAR(128)
+    DECLARE @sql NVARCHAR(MAX)
+
+    DECLARE index_cursor CURSOR FOR
+    SELECT name
+    FROM sys.indexes
+    WHERE object_id = OBJECT_ID('bir.UserMaster')
+    AND is_primary_key = 0;
+
+    OPEN index_cursor;
+    FETCH NEXT FROM index_cursor INTO @indexName;
+
+    WHILE @@FETCH_STATUS = 0
+    BEGIN
+        SET @sql = 'DROP INDEX ' + QUOTENAME(@indexName) + ' ON bir.UserMaster';
+        EXEC sp_executesql @sql;
+        FETCH NEXT FROM index_cursor INTO @indexName;
+    END;
+
+    CLOSE index_cursor;
+    DEALLOCATE index_cursor;
+
+    -- Drop the table (automatically drops primary key constraint)
+    DROP TABLE bir.UserMaster
+END
+GO
+
+-- Create the bir.UserMaster table
+CREATE TABLE [bir].[UserMaster](
+	[UserMasterId] [int] IDENTITY(1,1) NOT NULL,
+	[CompanyMasterId] [int] NOT NULL,
+	[AspNetUserID] [nvarchar](450) NOT NULL,
+	[UserName] [nvarchar](256) NOT NULL,
+	[IsActive] [bit] NOT NULL,
+	[DateCreated] [datetime2](7) NOT NULL,
+	[DateUpdated] [datetime2](7) NOT NULL,
+	[IsSelected] [bit] NOT NULL,
+    [AccountType] [int] NOT NULL,
+    
+ CONSTRAINT [PK_UserId] PRIMARY KEY CLUSTERED 
+(
+	[UserMasterId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_User_AccountType]  DEFAULT ((1)) FOR [AccountType]
+GO
+
+
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_User_IsActive]  DEFAULT ((1)) FOR [IsActive]
+GO
+
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_User_DateCreated]  DEFAULT (getdate()) FOR [DateCreated]
+GO
+
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_User_DateUpdated]  DEFAULT (getdate()) FOR [DateUpdated]
+GO
+
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_UserMaster_IsSelected]  DEFAULT ((0)) FOR [IsSelected]
+GO
+
+INSERT [bir].[UserMaster] (   [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType]) VALUES ( 79284, N'ggggg', N'Master Account', 1, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 0, 0)
+GO 
+INSERT [bir].[UserMaster] ( [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType]) VALUES (  79285, N'ggggg', N'William Bahr', 1, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 1, 1)
+GO																																						   
+INSERT [bir].[UserMaster] ( [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType]) VALUES (  79285, N'ggggg', N'Sandra Neto', 1, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 1, 1)
+GO																																						   
+INSERT [bir].[UserMaster] ( [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType]) VALUES (  79286, N'ggggg', N'Donald Trump', 2, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 1, 1)
+GO																																						   
+INSERT [bir].[UserMaster] ( [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType]) VALUES (  79286, N'ggggg', N'JD Vance', 2, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 1, 1)
+GO
+
+
+select * from [bir].[UserMaster]

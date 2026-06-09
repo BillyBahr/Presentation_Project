@@ -1,0 +1,30 @@
+﻿@page "/FTP/Ftp-Monitor"
+
+@rendermode InteractiveServer
+
+@inject FtpBackgroundService MonitorService
+
+<h3>FTP Monitor</h3>
+<p>Status: <strong>@(MonitorService.GetStatus() ? "Running" : "Stopped")</strong></p>
+
+<div>
+    <button class="btn btn-success" @onclick="StartService">Start</button>
+    <button class="btn btn-danger" @onclick="StopService">Stop</button>
+    <br />
+
+</div>
+
+
+@code {
+    private void StartService()
+    {
+        MonitorService.StartMonitoring();
+        StateHasChanged();
+    }
+
+    private async Task StopService()
+    {
+        await MonitorService.StopMonitoringAsync();
+        StateHasChanged();
+    }
+}

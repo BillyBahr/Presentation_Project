@@ -1,0 +1,296 @@
+﻿@page "/User.Company/UserListView"
+
+@rendermode InteractiveServer
+
+@using BigIronRail.Blazor.BusinessObjects
+@using BigIronRail.Blazor.Components.Account
+@using BigIronRail.Blazor.Data
+@using BigIronRail.Blazor.Data.Repository
+@using Blazorise
+@using Blazorise.DataGrid
+@using Blazorise.LoadingIndicator
+@using Microsoft.AspNetCore.Identity
+
+@inject UserManager<ApplicationUser> UserManager
+@inject SignInManager<ApplicationUser> SignInManager
+@inject IdentityUserAccessor UserAccessor
+@inject UserState userState
+@inject IRepository Repository
+@inject NavigationManager Navigation
+
+
+<style>
+    .loading-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: rgba(255, 255, 255, 0.8);
+        z-index: 2147483647;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+</style>
+
+
+ <h1>Users</h1>
+
+<Modal @ref="confirmationModal" Visible="@showConfirmationModal" Backdrop="Backdrop.True">
+    <ModalContent>
+        <ModalHeader>
+            @confirmationTitle
+        </ModalHeader>
+        <ModalBody>
+            @confirmationMessage
+        </ModalBody>
+        <ModalFooter>
+
+            @if (showOkOnly)
+            {
+                <Button Color="Color.Primary">OK</Button>
+            }
+            else
+            {
+                <Button Color="Color.Danger" @onclick="ConfirmToggleActive">Yes</Button>
+                <Button Color="Color.Secondary" @onclick="CancelToggleActive">No</Button>
+            }
+
+        </ModalFooter>
+    </ModalContent>
+</Modal>
+
+@if (Users == null)
+{
+    <p>Loading...</p>
+}
+else if (ErrorMessage != null)
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+else
+{
+    <div class="mt-3">
+        @if (Users.Any(u => u.IsSelected))
+        {
+            <button class="btn btn-danger me-2" @onclick="AskToggleActiveConfirmation">Toggle Active</button>
+        }
+        else
+        {
+            <button class="btn btn-success" @onclick="AddNewUser">Add New User</button>
+        }
+    </div>
+
+      <LoadingIndicator @bind-Visible="@IsLoading" Color="Color.Danger">
+            <DataGrid Data="@Users" ShowPager="true" PagerLocation="PagerLocation.Bottom" Sortable="true" Filterable="true" PageSize="10">
+                <DataGridColumns>
+                    <DataGridColumn TItem="UserMaster" Caption="Select" Sortable="false" Filterable="false">
+                        <DisplayTemplate Context="user">
+                            <input type="checkbox" checked="@user.IsSelected" @onchange="e => ToggleUserSelection(user, e)" />
+                        </DisplayTemplate>
+                    </DataGridColumn>
+
+                    <DataGridColumn TItem="UserMaster" Field="CompanyMasterId" Caption="Company Id" />
+                    <DataGridColumn TItem="UserMaster" Field="UserName" Caption="User Name" />
+                    <DataGridColumn TItem="UserMaster" Field="AccountType" Caption="Account Type" />
+
+                    @if (userState.AccountType == AccountTypes.ME)
+                    {
+                        <DataGridColumn TItem="UserMaster" Field="CompanyName" Caption="Company" />
+                    }
+                    <DataGridColumn TItem="UserMaster" Field="IsActive" Caption="Active" Sortable="true" Filterable="false">
+                        <DisplayTemplate Context="user">
+                            <div style="background-color: @(user.IsActive ? "#d4edda" : "#f8d7da"); padding: 5px; border-radius: 4px;">
+                                @(user.IsActive ? "Active" : "Inactive")
+                            </div>
+                        </DisplayTemplate>
+                    </DataGridColumn>
+
+                    <DataGridColumn TItem="UserMaster" Field="DateCreated" Caption="Date Created">
+                        <DisplayTemplate Context="user">
+                            @user.DateCreated.ToString("MM/dd/yyyy")
+                        </DisplayTemplate>
+                    </DataGridColumn>
+
+                    <DataGridColumn TItem="UserMaster" Caption="Actions" Sortable="false" Filterable="false">
+                        <DisplayTemplate Context="user">
+                            <button class="btn btn-slate btn-sm" @onclick="() => EditUser(user.UserName)">Edit</button>
+                            <button class="btn btn-slate btn-sm" @onclick="() => ResetPswdProcess(user.UserName)">Reset Pswd</button>
+                        </DisplayTemplate>
+                    </DataGridColumn>
+                </DataGridColumns>
+            </DataGrid>
+    </LoadingIndicator>
+}
+
+@code {
+    private List<UserMaster> Users { get; set; } = new();
+    private CompanyMaster Company { get; set; } = new();
+    private bool SelectAll { get; set; } = false;
+    private string? ErrorMessage { get; set; }
+
+    private Modal? confirmationModal;
+
+    private string confirmationTitle = "Confirm Action";
+    private string confirmationMessage = "Are you sure?";
+
+    private bool showOkOnly = false;
+    private bool showConfirmationModal = false;
+    private List<UserMaster> selectedUsers = new();
+
+    private bool IsLoading = false;
+
+    protected override async Task OnInitializedAsync()
+    {
+
+        if (userState.UserMasterId == 0)
+        {
+            Navigation.NavigateTo($"Account/Login", forceLoad: true);
+            return;
+
+        }
+
+        IsLoading = true;
+
+        await LoadUsersAsync();
+    }
+
+    private async Task LoadUsersAsync()
+    {
+        try
+        {
+            if (userState.AccountType == AccountTypes.ME)
+            {
+                Users = await Repository.GetAllUsersAsync();
+                foreach (var user in Users)
+                {
+                    Company = await Repository.GetCompanyByIdAsync(user.CompanyMasterId);
+                    user.CompanyName = Company.CompanyName;
+                    user.IsSelected = false;
+                }
+            }
+            else if (userState.AccountType == AccountTypes.CompanyMaster)
+            {
+                Company = await Repository.GetCompanyByIdAsync(userState.CompanyMasterId);
+                Users = await Repository.GetAllUsersByCompanyIdAsync(userState.CompanyMasterId);
+                foreach (var user in Users)
+                {
+                    user.IsSelected = false;
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error loading users: {ex.Message}";
+        }
+
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    private void ToggleUserSelection(UserMaster user, ChangeEventArgs e)
+    {
+        user.IsSelected = (bool)(e.Value ?? false);
+    }
+
+    private void AskToggleActiveConfirmation()
+    {
+        selectedUsers = Users.Where(u => u.IsSelected).ToList();
+        if (!selectedUsers.Any())
+        {
+            confirmationTitle = "Alert";
+            confirmationMessage = "Please select at least one user to change status?";
+            showOkOnly = true;
+            showConfirmationModal = true;
+            return;
+        }
+
+
+        showOkOnly = false;
+        confirmationTitle = "Confirm Active Status Change";
+        confirmationMessage = "Are you sure you want to toggle active status for the selected users?";
+        showConfirmationModal = true;
+    }
+
+    private async Task ConfirmToggleActive()
+    {
+        try
+        {
+            foreach (var user in selectedUsers)
+            {
+                await Repository.ToggleActiveUser(user.UserMasterId);
+            }
+
+            await LoadUsersAsync();
+            SelectAll = false;
+            ErrorMessage = null;
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error toggling active status: {ex.Message}";
+        }
+        finally
+        {
+            showConfirmationModal = false;
+        }
+    }
+
+    private void CancelToggleActive()
+    {
+        showConfirmationModal = false;
+    }
+
+    private async Task AddNewUser()
+    { 
+         await GetLoadSelectedUser("");
+         Navigation.NavigateTo($"/User.Company/AddUser");
+    }
+
+    private async Task EditUser(string userName)
+    {
+        var applicationUser = await UserManager.FindByNameAsync(userName);
+        if (applicationUser == null)
+        {
+            ErrorMessage = "User not found.";
+            return;
+        }
+
+        await GetLoadSelectedUser(userName);
+        Navigation.NavigateTo($"/User.Company/EditUser", forceLoad: true);
+
+    }
+
+
+    private async Task GetLoadSelectedUser(string userName)
+    {
+
+        var Response = await Repository.GetUserByUserNameAsync(userName);
+        if (Response != null && Response.UserMasterId > 0)
+        {
+            userState.SelectedCompanyId = Response.CompanyMasterId;
+            userState.SelectedUserMasterId = Response.UserMasterId;
+            userState.SelectedUserName = userName;
+        }
+        else
+        {
+            userState.SelectedCompanyId = userState.CompanyMasterId; // use the current Company ID
+            userState.SelectedUserMasterId = 0;
+            userState.SelectedUserName = "";
+        }
+
+    }
+
+    public async Task ResetPswdProcess(string userName)
+    {
+        var applicationUser = await UserManager.FindByNameAsync(userName);
+        if (applicationUser == null)
+        {
+            ErrorMessage = "User not found.";
+            return;
+        }
+        Navigation.NavigateTo($"/Account/ForgotPassword?email={Uri.EscapeDataString(userName)}", forceLoad: true);
+    }
+}

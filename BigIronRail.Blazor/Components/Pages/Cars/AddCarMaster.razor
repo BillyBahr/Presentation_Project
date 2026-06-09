@@ -1,0 +1,235 @@
+﻿@page "/Cars/AddCarMaster"
+
+@rendermode InteractiveServer
+ 
+
+@using System.ComponentModel.DataAnnotations
+@using BigIronRail.Blazor.Data
+@using BigIronRail.Blazor.Data.Repository
+@using BigIronRail.Blazor.BusinessObjects
+
+@inject IRepository repository
+@inject NavigationManager NavigationManager
+@inject ILogger<EditCarMaster> Logger
+@inject UserState userState
+
+@inject IUserProvisioningService ProvisioningService
+
+<PageTitle>Add Car</PageTitle>
+
+<h2>Create a new Rail Car</h2>
+<hr />
+
+
+@if (ErrorMessage != null)
+{
+    <div class="alert alert-danger">@ErrorMessage</div>
+}
+else
+{
+
+    <div class="row">
+        <div class="col-md-4">
+
+            <EditForm Model="Input" OnValidSubmit="SaveCar">
+                <DataAnnotationsValidator />
+
+                <div class="d-flex justify-content-end pe-3 mb-4">
+                    <button type="submit" class="btn btn-sm btn-slate me-2">Save</button>
+                    <button type="button" class="btn btn-sm btn-slate" @onclick="Cancel">Cancel</button>
+                </div>
+
+                <div class="form-floating mb-3">
+                    <InputText @bind-Value="Input.CarName" class="form-control" placeholder="Car Name" />
+                    <label for="carname">Car Name</label>
+                    <ValidationMessage For="() => Input.CarName" class="text-danger" />
+                </div>
+
+                <div class="form-check mb-3">
+                    <InputCheckbox @bind-Value="Input.IsActive" class="chkb-form-check-input" />
+                    <label class="form-check-label">Active</label>
+                </div>
+
+                <!-- CarType Dropdown -->
+                <div class="form-floating mb-3">
+                    @if (CarTypes != null && CarTypes.Any())
+                    {
+                        <InputSelect @bind-Value="Input.CarTypeId" class="form-select">
+                            <option value="">Select Car Type</option>
+                            @foreach (var type in CarTypes)
+                            {
+                                <option value="@type.CarTypeId">@type.CarTypeDescription</option>
+                            }
+                        </InputSelect>
+                    }
+                    else
+                    {
+                        <p>Loading car types...</p>
+                    }
+                    <label for="carType">Car Type</label>
+                </div>
+
+                <!-- OwnershipType Dropdown -->
+                <div class="form-floating mb-3">
+                    <InputSelect @bind-Value="Input.OwnershipType" class="form-select">
+                        @foreach (var ownership in Enum.GetValues(typeof(OwnershipType)))
+                        {
+                            <option value="@ownership">@ownership</option>
+                        }
+                    </InputSelect>
+                    <label for="ownershipType">Ownership Type</label>
+                </div>
+
+                <!-- IsWatchList Checkbox -->
+                <div class="form-check mb-3">
+                    <InputCheckbox @bind-Value="Input.IsWatchList" class="chkb-form-check-input" />
+                    <label class="form-check-label">Watch List</label>
+                </div>
+
+                <!-- IsAddNew Checkbox -->
+                <div class="form-check mb-3">
+                    <InputCheckbox @bind-Value="Input.IsAddNew" class="chkb-form-check-input" />
+                    <label class="form-check-label">Add New</label>
+                </div>
+
+                <div class="form-check mb-3">
+                    <InputText id="lastproduct" @bind-Value="Input.LastProduct" class="form-control" />
+                    <label for="lastproduct">Last Product</label>
+                    @*  <label class="form-check-label">Last Product Assigned</label> *@
+                </div>
+
+                <div class="form-check mb-3">
+                    <InputText id="status" @bind-Value="Input.CarStatus" class=" form-control" />
+                    <label for="status">Current Status</label>
+                    @*   <label class="form-check-label">Last Sighting Status</label> *@
+                </div>
+
+                <div class="form-floating mb-3">
+                    <InputDate @bind-Value="Input.DateBeginRecording" class="form-control" />
+                    <label for="dateBegin">Date Begin Recording</label>
+                    <ValidationMessage For="() => Input.DateBeginRecording" class="text-danger" />
+                </div>
+
+                <div class="form-floating mb-3">
+                    <InputDate @bind-Value="Input.DateEndRecording" class="form-control" />
+                    <label for="dateEnd">Date End Recording</label>
+                    <ValidationMessage For="() => Input.DateEndRecording" class="text-danger" />
+                </div>
+
+                <div class="d-flex justify-content-end pe-3 mb-4">
+                    <button type="submit" class="btn btn-sm btn-slate me-2">Save</button>
+                    <button type="button" class="btn btn-sm btn-slate" @onclick="Cancel">Cancel</button>
+                </div>
+            </EditForm>
+        </div>
+    </div>
+}
+
+
+@code {
+
+
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = new();
+
+    private string? ReturnUrl { get; set; }
+    public int CompanyMasterId { get; set; } = 0;
+    public string CompanyName { get; set; } = string.Empty;
+    private string? ErrorMessage { get; set; }
+
+    private List<CarType> CarTypes { get; set; } = new List<CarType>();
+    private CompanyMaster Company { get; set; } = new CompanyMaster();
+
+    protected override async Task OnInitializedAsync()
+    {
+        Input.TheCompanyMasterId = CompanyMasterId = userState.SelectedCompanyId;
+
+        Input.DateBeginRecording = DateTime.Today;
+        Input.DateEndRecording = DateTime.Today;
+
+
+        try
+        {
+            CarTypes = await repository.GetCarTypesAsync();
+        }
+        catch (Exception ex)
+        {
+            ErrorMessage = $"Error loading Types: {ex.Message}";
+        } 
+    }
+    public async Task SaveCar()
+    {
+        if (string.IsNullOrEmpty(Input.CarName))
+            return;
+
+        Logger.LogInformation("Car created.");
+        Company = await repository.GetCompanyByIdAsync(CompanyMasterId);
+
+
+        var car = new CarMaster
+        {
+            CarName = Input.CarName,
+            CompanyMasterId = Input.TheCompanyMasterId,
+            IsActive = Input.IsActive,
+            DateBeginRecording = Input.DateBeginRecording,
+            DateEndRecording = Input.DateEndRecording
+        };
+
+      //  Input.CompanyName = Company.CompanyName;
+
+        var carMasterId = await ProvisioningService.AddCarMasterAsync(car);
+
+
+        if (carMasterId is not null && carMasterId.HasValue)
+        {
+            NavigationManager.NavigateTo($"/Cars/CarMasterListView");
+            return;
+        }
+
+    }
+
+    private void Cancel()
+    {
+        NavigationManager.NavigateTo("/Cars/CarMasterListView");
+    }
+
+   
+    private sealed class InputModel
+    {
+
+        [Required]
+        [StringLength(10, ErrorMessage = "Car name max 10 characters.")]
+        [Display(Name = "Car Name")]
+        public string? CarName { get; set; } = "";
+
+        [Display(Name = "Active")]
+        public bool IsActive { get; set; } = false;
+
+        [Display(Name = "Date Begin Recording")]
+        public DateTime DateBeginRecording { get; set; }
+
+        [Display(Name = "Date End Recording")]
+        public DateTime DateEndRecording { get; set; }
+
+        [Display(Name = "Car Type")]
+        public int CarTypeId { get; set; }
+
+        [Display(Name = "Ownership Type")]
+        public OwnershipType OwnershipType { get; set; }
+
+        [Display(Name = "Watch List")]
+        public bool IsWatchList { get; set; }
+
+        [Display(Name = "Car Status")]
+        public string CarStatus { get; set; } = "";
+
+        [Display(Name = "Last Product")]
+        public string LastProduct { get; set; } = string.Empty;
+
+        [Display(Name = "Add New")]
+        public bool IsAddNew { get; set; }
+
+        public int TheCompanyMasterId { get; set; } = 0;
+    }
+
+}

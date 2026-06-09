@@ -1,0 +1,88 @@
+﻿@page "/NavMenu"
+
+@using BigIronRail.Blazor.Data
+@using Microsoft.AspNetCore.Identity
+@implements IDisposable
+@inject SignInManager<ApplicationUser> SignInManager
+@inject NavigationManager NavigationManager
+
+@rendermode InteractiveServer
+
+<!-- Top bar with Steel Silver background -->
+@* <div class="top-row navbar">
+    <div style="display: flex; justify-content: space-between; align-items: center;">
+        <a href="/" style="color: white; text-decoration: none; font-weight: bold; font-size: 1.25rem; display: block;">
+            BigIronRail
+        </a>
+    </div>
+</div> *@
+
+<input type="checkbox" title="Navigation menu" class="navbar-toggler" />
+
+<!-- Left nav area with charcoal background -->
+<div class="sidebar">
+    <nav style="display: flex; flex-direction: column;">
+        <div style="padding: 0.5rem;">
+            <NavLink href="/" Match="NavLinkMatch.All" class="nav-link">
+                <span class="bi bi-house-door-fill-nav-menu"></span> Home
+            </NavLink>
+        </div>
+
+        <AuthorizeView>
+            <Authorized>
+                <div style="padding: 0.5rem;">
+                    <NavLink href="/MainMenu" class="nav-link">
+                        <span class="bi bi-person-nav-menu"></span> Main Menu
+                    </NavLink>
+                </div>
+           @*      <div style="padding: 0.5rem;">
+                    <NavLink href="Account/Manage" class="nav-link">
+                        <span class="bi bi-person-fill-nav-menu"></span> @context.User.Identity?.Name
+                    </NavLink>
+                </div> *@
+               <div style="padding: 0.5rem;">
+
+                    <NavLink href="Account/Logout" class="nav-link">
+                        <span class="bi bi-person-fill-nav-menu"></span> Logout
+                    </NavLink>
+                   @*  <button href="Account/Logout" class="nav-link">
+                        <span class="bi  "></span> Logout
+                    </button> *@
+                </div>  
+            </Authorized>
+            <NotAuthorized>
+                <div style="padding: 0.5rem;">
+                    <NavLink href="Account/Login" class="nav-link">
+                        <span class="bi  "></span> Login
+                    </NavLink>
+                </div>
+            </NotAuthorized>
+        </AuthorizeView>
+    </nav>
+</div>
+
+@code {
+    private string? currentUrl;
+
+    protected override void OnInitialized()
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(NavigationManager.Uri);
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        currentUrl = NavigationManager.ToBaseRelativePath(e.Location);
+        StateHasChanged();
+    }
+
+    public void Dispose()
+    {
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+
+    private void NavigateToLogout()
+    {
+        NavigationManager.NavigateTo("/Account/Logout", forceLoad: true);
+    }
+}

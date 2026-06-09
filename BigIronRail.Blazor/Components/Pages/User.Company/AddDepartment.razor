@@ -1,0 +1,108 @@
+﻿@page "/Departments/AddDepartment"
+
+@rendermode InteractiveServer
+
+@using System.ComponentModel.DataAnnotations
+@using BigIronRail.Blazor.BusinessObjects
+@using BigIronRail.Blazor.Data.Repository
+
+@inject UserState UserState
+@inject IRepository Repository
+@inject NavigationManager NavigationManager
+@inject ILogger<AddDepartment> Logger
+
+<PageTitle>Add Department</PageTitle>
+
+<h1>Add Department</h1>
+@if (ErrorMessage != null)
+{
+        <div class="alert alert-danger">@ErrorMessage</div>
+}
+ 
+        <div class="row">
+            <div class="col-md-4">
+                <EditForm Model="Input" OnSubmit="AddDepartmentAsync" FormName="adddepartment">
+             
+                    <h2>Create a new Department</h2>
+                    <hr />
+
+                    <!-- Top right Save/Cancel buttons -->
+                    <div class="d-flex justify-content-end pe-3 mb-4">
+                        <button type="submit" class="btn btn-sm btn-slate me-2">Save</button>
+                        <button type="button" class="btn btn-sm btn-slate" @onclick="Cancel">Cancel</button>
+                    </div>
+
+
+                    <div class="form-floating mb-3">
+                        <InputText @bind-Value="Input.DepartmentName" class="form-control" aria-required="true" placeholder="Department Name" />
+                        <label for="departmentName">Department Name</label>
+                        <ValidationMessage For="() => Input.DepartmentName" class="text-danger" />
+                    </div>
+
+                    <div class="form-check mb-3">
+                        <InputCheckbox @bind-Value="Input.IsActive" class="chkb-form-check-input" />
+                        <label class="form-check-label">Active</label>
+                    </div>
+ 
+                </EditForm>
+            </div>
+        </div>
+ 
+
+@code {
+
+
+  
+    [SupplyParameterFromForm]
+    private InputModel Input { get; set; } = new();
+    public int companyId { get; set; }
+    private string? ErrorMessage { get; set; }
+
+    protected override void OnInitialized()
+    {
+        Input.CompanyMasterId = companyId = UserState.CompanyMasterId;
+        Input.IsActive = true;
+    }
+
+    private async Task AddDepartmentAsync(EditContext editContext)
+    {
+        if (string.IsNullOrEmpty(Input.DepartmentName))
+        {
+            ErrorMessage = "Department name is required.";
+            return;
+        }
+
+        Logger.LogInformation("Adding new department: {DepartmentName}", Input.DepartmentName);
+
+        var dept = new Department
+        {
+            DepartmentName = Input.DepartmentName,
+            CompanyMasterId = Input.CompanyMasterId,
+            IsActive = Input.IsActive,
+            DateUpdated = DateTime.Now
+        };
+
+
+         
+    //    inputcompanyname shold be departmentId = userState.SelectedDepartmentId;
+
+        await Repository.AddDepartmentAsync(dept);
+
+        NavigationManager.NavigateTo($"/DeptOrdProd/DepartmentListView?companyId={companyId}");
+    }
+
+    private void Cancel()
+    {
+        NavigationManager.NavigateTo($"/DeptOrdProd/DepartmentListView?companyId={companyId}");
+    }
+
+    private sealed class InputModel
+    {
+        public int CompanyMasterId { get; set; }
+      
+        [StringLength(100, ErrorMessage = "Department name must be less than 100 characters.")]
+        public string DepartmentName { get; set; } = string.Empty;
+
+        public bool IsActive { get; set; } = true;
+    }
+}

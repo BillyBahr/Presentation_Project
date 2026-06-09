@@ -1,0 +1,385 @@
+﻿/*    ==Scripting Parameters==
+
+    Source Server Version : SQL Server 2022 (16.0.4145)
+    Source Database Engine Edition : Microsoft SQL Server Standard Edition
+    Source Database Engine Type : Standalone SQL Server
+
+    Target Server Version : SQL Server 2022
+    Target Database Engine Edition : Microsoft SQL Server Standard Edition
+    Target Database Engine Type : Standalone SQL Server
+*/
+
+USE [db_ab9e0b_birdb]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[AspNetUserTokens]') AND type in (N'U'))
+ALTER TABLE [dbo].[AspNetUserTokens] DROP CONSTRAINT IF EXISTS [FK_AspNetUserTokens_AspNetUsers_UserId]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[AspNetUserClaims]') AND type in (N'U'))
+ALTER TABLE [dbo].[AspNetUserClaims] DROP CONSTRAINT IF EXISTS [FK_AspNetUserClaims_AspNetUsers_UserId]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[AspNetUserLogins]') AND type in (N'U'))
+ALTER TABLE [dbo].[AspNetUserLogins] DROP CONSTRAINT IF EXISTS [FK_AspNetUserLogins_AspNetUsers_UserId]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[AspNetUserRoles]') AND type in (N'U'))
+ALTER TABLE [dbo].[AspNetUserRoles] DROP CONSTRAINT IF EXISTS [FK_AspNetUserRoles_AspNetUsers_UserId]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[dbo].[AspNetUserRoles]') AND type in (N'U'))
+ALTER TABLE [dbo].[AspNetUserRoles] DROP CONSTRAINT IF EXISTS [FK_AspNetUserRoles_AspNetRoles_RoleId]
+GO
+/****** Object:  Index [IX_AspNetUserClaims_UserId]    Script Date: 7/4/2025 5:20:23 PM ******/
+DROP INDEX IF EXISTS [IX_AspNetUserClaims_UserId] ON [dbo].[AspNetUserClaims]
+GO
+/****** Object:  Index [IX_AspNetUserLogins_UserId]    Script Date: 7/4/2025 5:20:23 PM ******/
+DROP INDEX IF EXISTS [IX_AspNetUserLogins_UserId] ON [dbo].[AspNetUserLogins]
+GO
+/****** Object:  Index [IX_AspNetUserRoles_RoleId]    Script Date: 7/4/2025 5:20:23 PM ******/
+DROP INDEX IF EXISTS [IX_AspNetUserRoles_RoleId] ON [dbo].[AspNetUserRoles]
+GO
+/****** Object:  Index [UserNameIndex]    Script Date: 7/4/2025 5:20:23 PM ******/
+DROP INDEX IF EXISTS [UserNameIndex] ON [dbo].[AspNetUsers]
+GO
+/****** Object:  Index [EmailIndex]    Script Date: 7/4/2025 5:20:23 PM ******/
+DROP INDEX IF EXISTS [EmailIndex] ON [dbo].[AspNetUsers]
+GO
+/****** Object:  Table [dbo].[AspNetUserTokens]    Script Date: 7/4/2025 5:20:23 PM ******/
+DROP TABLE IF EXISTS [dbo].[AspNetUserTokens]
+GO
+/****** Object:  Table [dbo].[AspNetUserClaims]    Script Date: 7/4/2025 5:20:23 PM ******/
+DROP TABLE IF EXISTS [dbo].[AspNetUserClaims]
+GO
+/****** Object:  Table [dbo].[AspNetUserLogins]    Script Date: 7/4/2025 5:20:23 PM ******/
+DROP TABLE IF EXISTS [dbo].[AspNetUserLogins]
+GO
+/****** Object:  Table [dbo].[AspNetUserRoles]    Script Date: 7/4/2025 5:20:23 PM ******/
+DROP TABLE IF EXISTS [dbo].[AspNetUserRoles]
+GO
+/****** Object:  Table [dbo].[AspNetUsers]    Script Date: 7/4/2025 5:20:23 PM ******/
+DROP TABLE IF EXISTS [dbo].[AspNetUsers]
+GO
+/****** Object:  Table [dbo].[AspNetUsers]    Script Date: 7/4/2025 5:20:23 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AspNetUsers](
+	[Id] [nvarchar](450) NOT NULL,
+	[UserName] [nvarchar](256) NULL,
+	[NormalizedUserName] [nvarchar](256) NULL,
+	[Email] [nvarchar](256) NULL,
+	[NormalizedEmail] [nvarchar](256) NULL,
+	[EmailConfirmed] [bit] NOT NULL,
+	[PasswordHash] [nvarchar](max) NULL,
+	[SecurityStamp] [nvarchar](max) NULL,
+	[ConcurrencyStamp] [nvarchar](max) NULL,
+	[PhoneNumber] [nvarchar](max) NULL,
+	[PhoneNumberConfirmed] [bit] NOT NULL,
+	[TwoFactorEnabled] [bit] NOT NULL,
+	[LockoutEnd] [datetimeoffset](7) NULL,
+	[LockoutEnabled] [bit] NOT NULL,
+	[AccessFailedCount] [int] NOT NULL,
+ CONSTRAINT [PK_AspNetUsers] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[AspNetUserRoles]    Script Date: 7/4/2025 5:20:23 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AspNetUserRoles](
+	[UserId] [nvarchar](450) NOT NULL,
+	[RoleId] [nvarchar](450) NOT NULL,
+ CONSTRAINT [PK_AspNetUserRoles] PRIMARY KEY CLUSTERED 
+(
+	[UserId] ASC,
+	[RoleId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[AspNetUserLogins]    Script Date: 7/4/2025 5:20:23 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AspNetUserLogins](
+	[LoginProvider] [nvarchar](450) NOT NULL,
+	[ProviderKey] [nvarchar](450) NOT NULL,
+	[ProviderDisplayName] [nvarchar](max) NULL,
+	[UserId] [nvarchar](450) NOT NULL,
+ CONSTRAINT [PK_AspNetUserLogins] PRIMARY KEY CLUSTERED 
+(
+	[LoginProvider] ASC,
+	[ProviderKey] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[AspNetUserClaims]    Script Date: 7/4/2025 5:20:23 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AspNetUserClaims](
+	[Id] [int] IDENTITY(1,1) NOT NULL,
+	[UserId] [nvarchar](450) NOT NULL,
+	[ClaimType] [nvarchar](max) NULL,
+	[ClaimValue] [nvarchar](max) NULL,
+ CONSTRAINT [PK_AspNetUserClaims] PRIMARY KEY CLUSTERED 
+(
+	[Id] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+/****** Object:  Table [dbo].[AspNetUserTokens]    Script Date: 7/4/2025 5:20:23 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [dbo].[AspNetUserTokens](
+	[UserId] [nvarchar](450) NOT NULL,
+	[LoginProvider] [nvarchar](450) NOT NULL,
+	[Name] [nvarchar](450) NOT NULL,
+	[Value] [nvarchar](max) NULL,
+ CONSTRAINT [PK_AspNetUserTokens] PRIMARY KEY CLUSTERED 
+(
+	[UserId] ASC,
+	[LoginProvider] ASC,
+	[Name] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY] TEXTIMAGE_ON [PRIMARY]
+GO
+ 
+
+INSERT [dbo].[AspNetUsers] ([Id], [UserName], [NormalizedUserName], [Email], [NormalizedEmail], [EmailConfirmed], [PasswordHash], [SecurityStamp], [ConcurrencyStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEnd], [LockoutEnabled], [AccessFailedCount]) VALUES (N'cb961666-0e46-4626-bbf5-95681774c06d', N'Master@BigIronRail.com', N'MASTER@BIGIRONRAIL.COM', N'Master@BigIronRail.com', N'MASTER@BIGIRONRAIL.COM', 0, N'AQAAAAIAAYagAAAAEHzCrbCK3ffx88gnTzFkMui73i9DGgBZ4VtYGCUP1R7E8z5CWbh506oW00Gwq/fGWg==', N'ZJUSQQYWBXDK4HVMA37SDTOY7VHYPQYW', N'461c1408-12ec-4c9b-8914-d7e0e548a0cf', NULL, 0, 0, NULL, 1, 0)
+GO
+INSERT [dbo].[AspNetUsers] ([Id], [UserName], [NormalizedUserName], [Email], [NormalizedEmail], [EmailConfirmed], [PasswordHash], [SecurityStamp], [ConcurrencyStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEnd], [LockoutEnabled], [AccessFailedCount]) VALUES (N'fd78e2a9-83c8-4709-953d-dff174ed3406', N'bbillybahr@aol.com', N'BBILLYBAHR@AOL.COM', N'bbillybahr@aol.com', N'BBILLYBAHR@AOL.COM', 1, N'AQAAAAIAAYagAAAAEBvB6+GDZkJRp5iZrjrp6vqPd4ek3WSJCPF7QlgepFqxQ7jyqNIUQ4QdXEDIjaLOuA==', N'BYPMXOJ6I6VXGO6DWQDNBZGQYNW6VXNV', N'6ba14ce5-87b7-405e-8147-d75e9944c7c2', N'5618592643', 0, 0, NULL, 1, 0)
+GO
+INSERT [dbo].[AspNetUsers] ([Id], [UserName], [NormalizedUserName], [Email], [NormalizedEmail], [EmailConfirmed], [PasswordHash], [SecurityStamp], [ConcurrencyStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEnd], [LockoutEnabled], [AccessFailedCount]) VALUES (N'6547f358-29c6-4321-bcc0-97fa5278391a', N'DTrump@BigIronRail.com', N'DTRUMP@BIGIRONRAIL.COM', N'DTrump@BigIronRail.com', N'DTRUMP@BIGIRONRAIL.COM', 0, N'AQAAAAIAAYagAAAAEBvDG7qjjmV3CekVXZKGwE2QODvzjEYqfUoT3L1OQL4LO+72nnUpLzO7/2HUo/JHFw==', N'67MAGHK23RTNDJQY5AUW4VAFQGWSVW2A', N'c4a31ce4-f107-41d8-989b-28501963038e', NULL, 0, 0, NULL, 1, 0)
+GO
+INSERT [dbo].[AspNetUsers] ([Id], [UserName], [NormalizedUserName], [Email], [NormalizedEmail], [EmailConfirmed], [PasswordHash], [SecurityStamp], [ConcurrencyStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEnd], [LockoutEnabled], [AccessFailedCount]) VALUES (N'6b490748-0761-40eb-bdb2-c0cfe3881c17', N'1sandraneto@gmail.com', N'1SANDRANETO@GMAIL.COM', N'1sandraneto@gmail.com', N'1SANDRANETO@GMAIL.COM', 0, N'AQAAAAIAAYagAAAAEEE0tz9Ob0od4Fq25xqy8+fF0jq47AFP22KmLl/GCbTM9WS08O4AF9N2wQ/mxMGm/A==', N'WAQC6H2I3XRG37RYQXGYDMPOM7YOJ5PF', N'2323c67c-4110-4b51-b65f-e9965ff60c69', NULL, 0, 0, NULL, 1, 0)
+GO
+INSERT [dbo].[AspNetUsers] ([Id], [UserName], [NormalizedUserName], [Email], [NormalizedEmail], [EmailConfirmed], [PasswordHash], [SecurityStamp], [ConcurrencyStamp], [PhoneNumber], [PhoneNumberConfirmed], [TwoFactorEnabled], [LockoutEnd], [LockoutEnabled], [AccessFailedCount]) VALUES (N'a644b449-9f85-4890-9cae-d35c4322997f', N'JDVance@BigIronRail.com', N'JDVANCE@BIGIRONRAIL.COM', N'JDVance@BigIronRail.com', N'JDVANCE@BIGIRONRAIL.COM', 0, N'AQAAAAIAAYagAAAAEOpBwTG7x95htHTHSiHd0gr0kQ/eGcqblFWK14uSeDgnwSHMWCvtpQQMWhJCdowVyw==', N'RHB7NE4EUPTLJYCETW34U7B2FFEYLHMF', N'7032b674-7375-4a89-a29d-40db070e2a33', NULL, 0, 0, NULL, 1, 0)
+GO
+
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [EmailIndex]    Script Date: 7/4/2025 5:20:23 PM ******/
+CREATE NONCLUSTERED INDEX [EmailIndex] ON [dbo].[AspNetUsers]
+(
+	[NormalizedEmail] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [UserNameIndex]    Script Date: 7/4/2025 5:20:23 PM ******/
+CREATE UNIQUE NONCLUSTERED INDEX [UserNameIndex] ON [dbo].[AspNetUsers]
+(
+	[NormalizedUserName] ASC
+)
+WHERE ([NormalizedUserName] IS NOT NULL)
+WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, IGNORE_DUP_KEY = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [IX_AspNetUserRoles_RoleId]    Script Date: 7/4/2025 5:20:23 PM ******/
+CREATE NONCLUSTERED INDEX [IX_AspNetUserRoles_RoleId] ON [dbo].[AspNetUserRoles]
+(
+	[RoleId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [IX_AspNetUserLogins_UserId]    Script Date: 7/4/2025 5:20:23 PM ******/
+CREATE NONCLUSTERED INDEX [IX_AspNetUserLogins_UserId] ON [dbo].[AspNetUserLogins]
+(
+	[UserId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+SET ANSI_PADDING ON
+GO
+/****** Object:  Index [IX_AspNetUserClaims_UserId]    Script Date: 7/4/2025 5:20:23 PM ******/
+CREATE NONCLUSTERED INDEX [IX_AspNetUserClaims_UserId] ON [dbo].[AspNetUserClaims]
+(
+	[UserId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, SORT_IN_TEMPDB = OFF, DROP_EXISTING = OFF, ONLINE = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+GO
+ALTER TABLE [dbo].[AspNetUserRoles]  WITH CHECK ADD  CONSTRAINT [FK_AspNetUserRoles_AspNetRoles_RoleId] FOREIGN KEY([RoleId])
+REFERENCES [dbo].[AspNetRoles] ([Id])
+ON DELETE CASCADE
+GO
+ALTER TABLE [dbo].[AspNetUserRoles] CHECK CONSTRAINT [FK_AspNetUserRoles_AspNetRoles_RoleId]
+GO
+ALTER TABLE [dbo].[AspNetUserRoles]  WITH CHECK ADD  CONSTRAINT [FK_AspNetUserRoles_AspNetUsers_UserId] FOREIGN KEY([UserId])
+REFERENCES [dbo].[AspNetUsers] ([Id])
+ON DELETE CASCADE
+GO
+ALTER TABLE [dbo].[AspNetUserRoles] CHECK CONSTRAINT [FK_AspNetUserRoles_AspNetUsers_UserId]
+GO
+ALTER TABLE [dbo].[AspNetUserLogins]  WITH CHECK ADD  CONSTRAINT [FK_AspNetUserLogins_AspNetUsers_UserId] FOREIGN KEY([UserId])
+REFERENCES [dbo].[AspNetUsers] ([Id])
+ON DELETE CASCADE
+GO
+ALTER TABLE [dbo].[AspNetUserLogins] CHECK CONSTRAINT [FK_AspNetUserLogins_AspNetUsers_UserId]
+GO
+ALTER TABLE [dbo].[AspNetUserClaims]  WITH CHECK ADD  CONSTRAINT [FK_AspNetUserClaims_AspNetUsers_UserId] FOREIGN KEY([UserId])
+REFERENCES [dbo].[AspNetUsers] ([Id])
+ON DELETE CASCADE
+GO
+ALTER TABLE [dbo].[AspNetUserClaims] CHECK CONSTRAINT [FK_AspNetUserClaims_AspNetUsers_UserId]
+GO
+ALTER TABLE [dbo].[AspNetUserTokens]  WITH CHECK ADD  CONSTRAINT [FK_AspNetUserTokens_AspNetUsers_UserId] FOREIGN KEY([UserId])
+REFERENCES [dbo].[AspNetUsers] ([Id])
+ON DELETE CASCADE
+GO
+ALTER TABLE [dbo].[AspNetUserTokens] CHECK CONSTRAINT [FK_AspNetUserTokens_AspNetUsers_UserId]
+GO
+
+USE [db_ab9e0b_birdb]
+GO
+
+select * from [bir].[CompanyMaster]
+select * from [bir].UserMaster
+
+
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[UserMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[UserMaster] DROP CONSTRAINT IF EXISTS [DF_User_AccountType]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[UserMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[UserMaster] DROP CONSTRAINT IF EXISTS [DF_UserMaster_IsSelected]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[UserMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[UserMaster] DROP CONSTRAINT IF EXISTS [DF_User_DateUpdated]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[UserMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[UserMaster] DROP CONSTRAINT IF EXISTS [DF_User_DateCreated]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[UserMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[UserMaster] DROP CONSTRAINT IF EXISTS [DF_User_IsActive]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CompanyMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CompanyMaster] DROP CONSTRAINT IF EXISTS [DF_CompanyMaster_DateUpdated]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CompanyMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CompanyMaster] DROP CONSTRAINT IF EXISTS [DF_CompanyMaster_DateCreated]
+GO
+IF  EXISTS (SELECT * FROM sys.objects WHERE object_id = OBJECT_ID(N'[bir].[CompanyMaster]') AND type in (N'U'))
+ALTER TABLE [bir].[CompanyMaster] DROP CONSTRAINT IF EXISTS [DF_CompanyMaster_IsActive]
+GO
+/****** Object:  Table [bir].[UserMaster]    Script Date: 7/4/2025 3:43:07 PM ******/
+DROP TABLE IF EXISTS [bir].[UserMaster]
+GO
+/****** Object:  Table [bir].[CompanyMaster]    Script Date: 7/4/2025 3:43:07 PM ******/
+DROP TABLE IF EXISTS [bir].[CompanyMaster]
+GO
+/****** Object:  Table [bir].[CompanyMaster]    Script Date: 7/4/2025 3:43:07 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [bir].[CompanyMaster](
+	[CompanyMasterId] [int] IDENTITY(79284,1) NOT NULL,
+	[IsActive] [bit] NULL,
+	[CompanyName] [varchar](255) NULL,
+	[LegalName] [varchar](255) NULL,
+	[Website] [varchar](255) NULL,
+	[Address1] [varchar](255) NULL,
+	[Address2] [varchar](255) NULL,
+	[City] [varchar](100) NULL,
+	[State] [varchar](50) NULL,
+	[ZipCode] [varchar](20) NULL,
+	[ContactName] [varchar](255) NULL,
+	[Telephone] [varchar](20) NULL,
+	[Fax] [varchar](20) NULL,
+	[Email] [varchar](255) NULL,
+	[ContractExpireDate] [datetime2](7) NULL,
+	[BillingStartDate] [datetime2](7) NULL,
+	[BillingPeriodType] [int] NULL,
+	[LastPaidDate] [datetime2](7) NULL,
+	[DateCreated] [datetime2](7) NULL,
+	[DateUpdated] [datetime2](7) NULL,
+ CONSTRAINT [PK_Company] PRIMARY KEY CLUSTERED 
+(
+	[CompanyMasterId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+/****** Object:  Table [bir].[UserMaster]    Script Date: 7/4/2025 3:43:08 PM ******/
+SET ANSI_NULLS ON
+GO
+SET QUOTED_IDENTIFIER ON
+GO
+CREATE TABLE [bir].[UserMaster](
+	[UserMasterId] [int] IDENTITY(1,1) NOT NULL,
+	[CompanyMasterId] [int] NOT NULL,
+	[AspNetUserID] [nvarchar](450) NOT NULL,
+	[UserName] [nvarchar](256) NOT NULL,
+	[IsActive] [bit] NOT NULL,
+	[DateCreated] [datetime2](7) NOT NULL,
+	[DateUpdated] [datetime2](7) NOT NULL,
+	[IsSelected] [bit] NOT NULL,
+	[AccountType] [int] NOT NULL,
+	[CompanyName] [nchar](250) NULL,
+ CONSTRAINT [PK_UserId] PRIMARY KEY CLUSTERED 
+(
+	[UserMasterId] ASC
+)WITH (PAD_INDEX = OFF, STATISTICS_NORECOMPUTE = OFF, IGNORE_DUP_KEY = OFF, ALLOW_ROW_LOCKS = ON, ALLOW_PAGE_LOCKS = ON, OPTIMIZE_FOR_SEQUENTIAL_KEY = OFF) ON [PRIMARY]
+) ON [PRIMARY]
+GO
+SET IDENTITY_INSERT [bir].[CompanyMaster] ON 
+GO
+INSERT [bir].[CompanyMaster] ([CompanyMasterId], [IsActive], [CompanyName], [LegalName], [Website], [Address1], [Address2], [City], [State], [ZipCode], [ContactName], [Telephone], [Fax], [Email], [ContractExpireDate], [BillingStartDate], [BillingPeriodType], [LastPaidDate], [DateCreated], [DateUpdated]) VALUES (79284, 1, N'BIG Iron Master', N'LegalName', N'WebSite', N'Address1', N'Address2', N'City', N'NJ', N'07044', N'ContactName', N'Telephone', N'Fax', N'Email', CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), 0, CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), CAST(N'2025-06-26T05:07:13.1488790' AS DateTime2), CAST(N'2025-06-26T05:07:13.1488790' AS DateTime2))
+GO
+INSERT [bir].[CompanyMaster] ([CompanyMasterId], [IsActive], [CompanyName], [LegalName], [Website], [Address1], [Address2], [City], [State], [ZipCode], [ContactName], [Telephone], [Fax], [Email], [ContractExpireDate], [BillingStartDate], [BillingPeriodType], [LastPaidDate], [DateCreated], [DateUpdated]) VALUES (79285, 1, N'Company 1', N'LegalName', N'WebSite', N'Address1', N'Address2', N'City', N'NJ', N'07044', N'ContactName', N'Telephone', N'Fax', N'Email', CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), 1, CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), CAST(N'2025-06-26T05:07:13.1488790' AS DateTime2), CAST(N'2025-06-26T05:07:13.1488790' AS DateTime2))
+GO
+INSERT [bir].[CompanyMaster] ([CompanyMasterId], [IsActive], [CompanyName], [LegalName], [Website], [Address1], [Address2], [City], [State], [ZipCode], [ContactName], [Telephone], [Fax], [Email], [ContractExpireDate], [BillingStartDate], [BillingPeriodType], [LastPaidDate], [DateCreated], [DateUpdated]) VALUES (79286, 1, N'Company 2 ', N'LegalName', N'WebSite', N'Address1', N'Address2', N'City', N'FL', N'33434', N'ContactName', N'Telephone', N'Fax', N'Email', CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), 2, CAST(N'2025-07-04T10:29:02.8733333' AS DateTime2), CAST(N'2025-06-26T05:07:46.6645905' AS DateTime2), CAST(N'2025-06-26T05:07:46.6645905' AS DateTime2))
+GO
+
+SET IDENTITY_INSERT [bir].[CompanyMaster] OFF
+GO
+SET IDENTITY_INSERT [bir].[UserMaster] ON 
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType], [CompanyName]) VALUES (1, 79284, N'ggggg', N'Master@BigIronRail.com', 1, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 0, 0, NULL)
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType], [CompanyName]) VALUES (2, 79285, N'ggggg', N'bbillybahr@aol.com', 1, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 1, 0, NULL)
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType], [CompanyName]) VALUES (3, 79285, N'ggggg', N'1sandraneto@gmail.com', 1, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 1, 2, NULL)
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType], [CompanyName]) VALUES (4, 79286, N'ggggg', N'DTrump@BigIronRail.com', 1, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 1, 1, NULL)
+GO
+INSERT [bir].[UserMaster] ([UserMasterId], [CompanyMasterId], [AspNetUserID], [UserName], [IsActive], [DateCreated], [DateUpdated], [IsSelected], [AccountType], [CompanyName]) VALUES (5, 79286, N'ggggg', N'JDVance@BigIronRail.com', 1, CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), CAST(N'2025-06-24T12:46:52.3700000' AS DateTime2), 1, 2, NULL)
+GO
+
+SET IDENTITY_INSERT [bir].[UserMaster] OFF
+GO
+ALTER TABLE [bir].[CompanyMaster] ADD  CONSTRAINT [DF_CompanyMaster_IsActive]  DEFAULT ((1)) FOR [IsActive]
+GO
+ALTER TABLE [bir].[CompanyMaster] ADD  CONSTRAINT [DF_CompanyMaster_DateCreated]  DEFAULT (sysdatetime()) FOR [DateCreated]
+GO
+ALTER TABLE [bir].[CompanyMaster] ADD  CONSTRAINT [DF_CompanyMaster_DateUpdated]  DEFAULT (sysdatetime()) FOR [DateUpdated]
+GO
+
+
+ALTER TABLE [bir].[CompanyMaster] ADD  CONSTRAINT [DF_CompanyMaster_BillingStartDate] DEFAULT (DATEADD(DAY, 30, GETDATE())) FOR BillingStartDate;
+GO 
+ALTER TABLE [bir].[CompanyMaster] ADD  CONSTRAINT [DF_CompanyMaster_LastPaidDate] DEFAULT (getdate()) FOR LastPaidDate;
+GO 
+ALTER TABLE [bir].[CompanyMaster] ADD  CONSTRAINT [DF_CompanyMaster_ContractExpireDate] DEFAULT (getdate()) FOR ContractExpireDate;
+GO 
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_User_IsActive]  DEFAULT ((1)) FOR [IsActive]
+GO
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_User_DateCreated]  DEFAULT (getdate()) FOR [DateCreated]
+GO
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_User_DateUpdated]  DEFAULT (getdate()) FOR [DateUpdated]
+GO
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_UserMaster_IsSelected]  DEFAULT ((0)) FOR [IsSelected]
+GO
+ALTER TABLE [bir].[UserMaster] ADD  CONSTRAINT [DF_User_AccountType]  DEFAULT ((1)) FOR [AccountType]
+GO
+
+
+
+select * from [bir].[CompanyMaster]
+select * from [bir].UserMaster
+
+
