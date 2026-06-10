@@ -1,0 +1,19 @@
+﻿(function () {
+    'use strict';
+
+    angular
+        .module('app')
+        .controller('Presentation_Project', Presentation_Project);
+
+    Presentation_Project.$inject = ['$location'];
+
+    function Presentation_Project($location) {
+        /* jshint validthis:true */
+        var vm = this;
+        vm.title = 'Presentation_Project';
+
+        activate();
+
+        function activate() { }
+    }
+})();
